@@ -1039,6 +1039,8 @@ function errText(e) {
     case 'unknown_student': return 'あなたの名前が名簿に見つかりません。先生に確認して、名前を選び直してください。';
     case 'session_expired': return '先生のログインの有効期限が切れました。もう一度ログインしてください。';
     case 'teacher_only': return 'この操作は先生だけができます。';
+    case 'admin_only': return 'この操作は管理者だけができます。';
+    case 'not_yours': return 'ほかの先生が配信した課題は、配信した先生か管理者だけが変更できます。';
     case 'bad_password': return '先生用パスワードが違います。';
     case 'too_many_attempts': return 'パスワードを続けて間違えたため、10分ほどログインできません。';
     case 'no_teacher_password': return 'GAS に先生用パスワードがまだありません。GAS のエディタで関数「setup」を実行してください。';
@@ -2187,17 +2189,29 @@ function identityInvalid(code) {
   renderWho();
   openLogin(errText({ code }), { closable: !server.classMode });
 }
+/* Teacher sessions saved before teacher accounts existed have no admin flag; those were all the admin. */
+const isAdmin = () => !!(who && who.role === 'teacher' && who.admin !== false);
+const teacherLabel = () => (isAdmin() ? '先生(管理者)' : '先生' + (who && who.name ? '(' + who.name + ')' : ''));
+function syncTeacher(me) {
+  if (!me || !who || who.role !== 'teacher') return;
+  const admin = !!me.admin, name = String(me.name || '');
+  if (who.admin === admin && who.name === name) return;
+  who.admin = admin; who.name = name;
+  store.set('who', who);
+  renderWho();
+  if (tch.data) renderTeacher();
+}
 function renderWho() {
   const pill = $('#whoPill');
   pill.hidden = !who;
-  if (who) $('#whoText').textContent = who.role === 'teacher' ? '先生' : who.name + (who.cls ? ' · ' + who.cls : '');
+  if (who) $('#whoText').textContent = who.role === 'teacher' ? teacherLabel() : who.name + (who.cls ? ' · ' + who.cls : '');
   $('#tabbtn-assign').hidden = !(who && who.role === 'student');
   $('#tabbtn-teacher').hidden = !(who && who.role === 'teacher');
   $('#whoSetup').hidden = !aiUsable();
   $('#gasForm').hidden = !!(who && who.role === 'student');
   $('#whoStatus').textContent = !who
     ? (server.classMode ? 'まだログインしていません。' : 'ログインせずに使っています。名簿に生徒がいないあいだは、ログインなしで使えます。')
-    : who.role === 'teacher' ? '先生としてログインしています。' : who.name + '(' + who.cls + ')として練習しています。';
+    : who.role === 'teacher' ? teacherLabel() + 'としてログインしています。' : who.name + '(' + who.cls + ')として練習しています。';
   $('#whoSwitch').textContent = who ? '利用者を切り替える' : (server.classMode ? 'ログインする' : '先生としてログイン');
   $('#whoLogout').hidden = !who;
 }
@@ -2216,7 +2230,7 @@ async function openLogin(msg, opts) {
   setGate(!opts.closable);
   $('#loginMsg').textContent = msg || '';
   $('#loginCurrent').hidden = !who;
-  if (who) $('#loginCurrentText').textContent = 'いまは「' + (who.role === 'teacher' ? '先生' : who.name + '(' + who.cls + ')') + '」でログインしています。';
+  if (who) $('#loginCurrentText').textContent = 'いまは「' + (who.role === 'teacher' ? teacherLabel() : who.name + '(' + who.cls + ')') + '」でログインしています。';
   if (opts.teacher) $('#teacherLogin').open = true;
   login.pick = null;
   $('#loginConfirm').hidden = true;
@@ -2281,7 +2295,8 @@ $('#teacherForm').addEventListener('submit', async (e) => {
   try {
     const r = await gasCall('teacherLogin', { password: pw });
     if (r.sheetUrl) store.set('sheetUrl', r.sheetUrl);
-    setWho({ role: 'teacher', session: r.session });
+    // A GAS from before teacher accounts sends no admin flag: its only password is the admin's.
+    setWho({ role: 'teacher', session: r.session, admin: r.admin !== false, name: r.name || '' });
   } catch (err) {
     $('#teacherMsg').textContent = errText(err);
     $('#teacherGo').disabled = false;
@@ -2301,6 +2316,7 @@ async function refreshServer() {
     if (r.role === 'student' && who && r.student && (who.name !== r.student.name || who.cls !== r.student.cls)) {
       who.name = r.student.name; who.cls = r.student.cls; store.set('who', who);
     }
+    if (r.role === 'teacher') syncTeacher(r.teacher);
     if (r.role === 'guest') { renderWho(); openLogin(); return; }
     $('#loginPanel').hidden = true; setGate(false);
     updateAIUI();
@@ -2331,6 +2347,7 @@ async function loadOverview(force, doneMsg) {
   $('#tRefresh').disabled = true;
   try {
     tch.data = await gasCall('tWOverview', {});
+    syncTeacher(tch.data.me);
     lib.rubrics = tch.data.rubrics || []; lib.defaults = tch.data.defaults || lib.defaults;
     wst.set('rubrics', lib.rubrics); wst.set('defaults', lib.defaults);
     if (tch.data.sheetUrl) { AI.sheetUrl = tch.data.sheetUrl; store.set('sheetUrl', AI.sheetUrl); }
@@ -2393,8 +2410,9 @@ function renderTW() {
     const done = states.filter((s) => s.done).length, started = states.filter((s) => s.started).length;
     const waiting = isDict ? 0 : sts.filter((st) => prog[st.id] && prog[st.id].pending).length;
     const closed = a.status === '終了', open = !!tch.open[a.id];
+    const canEdit = a.canEdit !== false; // a GAS from before teacher accounts sends no canEdit
     const n = isDict ? dictSentences(a.text).length : 0;
-    const meta = [fmtDay(a.date) + ' 配信', a.classes.join(', '), isDict ? n + '文 · 目標 各文' + a.target + '%' : (a.words ? wordsText(a.words) + ' · ' : '') + '満点 ' + a.total + '点 · 目標 ' + a.target + '点'].join(' · ');
+    const meta = [fmtDay(a.date) + ' 配信' + (a.by ? '(' + a.by + ')' : ''), a.classes.join(', '), isDict ? n + '文 · 目標 各文' + a.target + '%' : (a.words ? wordsText(a.words) + ' · ' : '') + '満点 ' + a.total + '点 · 目標 ' + a.target + '点'].join(' · ');
     let table = '';
     if (open) {
       const head = '<th>クラス</th><th>番号</th><th>名前</th><th>状態</th>' + (isDict ? Array.from({ length: n }, (_, i) => '<th>第' + (i + 1) + '文</th>').join('') : '<th>1回目</th><th>書き直し(最高)</th><th>回数</th><th>最後</th><th></th>');
@@ -2426,8 +2444,11 @@ function renderTW() {
       '<div class="aprog"><span class="aprog-bar"><i style="width:' + (sts.length ? Math.round((done / sts.length) * 100) : 0) + '%"></i></span>' +
       '<span class="aprog-n">' + (isDict ? '完了 ' : '目標達成 ') + done + ' / ' + sts.length + '人 · 取り組み ' + started + '人' + (waiting ? ' · 書き直し待ち ' + waiting + '人' : '') + '</span></div>' +
       '<div class="actions"><button type="button" class="mini" data-tw="table" data-id="' + esc(a.id) + '" aria-expanded="' + open + '">' + (open ? '一覧を閉じる' : '生徒ごとの提出を見る') + '</button>' +
-      '<button type="button" class="mini" data-tw="' + (closed ? 'open' : 'close') + '" data-id="' + esc(a.id) + '">' + (closed ? '再開する' : '終了する(生徒に表示しない)') + '</button>' +
-      '<button type="button" class="mini" data-tw="delete" data-id="' + esc(a.id) + '">削除</button></div>' + table + '</article>';
+      (canEdit
+        ? '<button type="button" class="mini" data-tw="' + (closed ? 'open' : 'close') + '" data-id="' + esc(a.id) + '">' + (closed ? '再開する' : '終了する(生徒に表示しない)') + '</button>' +
+          '<button type="button" class="mini" data-tw="delete" data-id="' + esc(a.id) + '">削除</button>'
+        : '<span class="fine">終了・削除は、配信した先生か管理者ができます</span>') +
+      '</div>' + table + '</article>';
   }).join('') : '<div class="empty-card"><p><b>まだ配信していません。</b></p><p class="fine">「課題を配信する」から、英作文・要約・感想・ディクテーションの課題をクラスに配信できます。生徒の「課題」タブに表示され、提出と点数がここに集まります。</p></div>';
 }
 async function loadView(aid, sid, pairIdx) {
@@ -2660,9 +2681,10 @@ function renderTR() {
     r.criteria.map((c) => '<tr><td><b>' + esc(c.name) + '</b></td><td class="pts">' + c.points + '</td><td>' + esc(c.desc) + '</td></tr>').join('') + '</tbody></table>' +
     '<div class="actions"><button type="button" class="mini" data-tr="edit" data-name="' + esc(r.name) + '">編集</button>' +
     '<button type="button" class="mini" data-tr="copy" data-name="' + esc(r.name) + '">複製して作る</button>' +
-    '<button type="button" class="mini" data-tr="delete" data-name="' + esc(r.name) + '">削除</button></div></article>').join('')
+    (isAdmin() ? '<button type="button" class="mini" data-tr="delete" data-name="' + esc(r.name) + '">削除</button>' : '') + '</div></article>').join('')
     : '<div class="empty-card"><p><b>ルーブリックがありません。</b></p><p class="fine">上のフォームで作ると、課題の配信や、生徒の自由練習の採点に使われます。</p></div>';
-  $('#trList').insertAdjacentHTML('beforeend', '<p class="fine">名前に「英作文」「要約」「感想」を含むルーブリックが、生徒の自由練習(課題でない練習)の採点に使われます。ないときは一番上のルーブリックを使います。スプレッドシートの「ルーブリック」シートでも直せます。</p>');
+  $('#trList').insertAdjacentHTML('beforeend', '<p class="fine">名前に「英作文」「要約」「感想」を含むルーブリックが、生徒の自由練習(課題でない練習)の採点に使われます。ないときは一番上のルーブリックを使います。スプレッドシートの「ルーブリック」シートでも直せます。' +
+    (isAdmin() ? '' : 'ルーブリックの削除は、管理者が行います。') + '</p>');
 }
 function updateTrSum() {
   const r = parseRubricLines($('#trLines').value);
@@ -2763,7 +2785,10 @@ function renderTS() {
   $('#joinUrl').value = joinLink();
   $('#joinNote').textContent = location.protocol === 'https:' ? '' : 'いまはファイルから開いているため、このリンクは使えません。GitHub Pages の URL で開くと、正しいリンクになります。';
   const cs = tch.data.classes || [], act = tch.data.activity || {};
-  $('#tsList').innerHTML = cs.length ? cs.map((c) => '<div class="tform"><div class="cls-head"><h3>' + esc(c.name) + '</h3><span class="fine">' + c.students.length + '人</span></div>' +
+  const admin = isAdmin();
+  $('#tsForm').hidden = !admin;
+  const note = admin ? '<p class="fine">ほかの先生の教員アカウントは、SpeakLoop の先生画面「教員」で追加できます。</p>' : '<p class="fine">名簿の追加と削除は、管理者が行います。</p>';
+  $('#tsList').innerHTML = note + (cs.length ? cs.map((c) => '<div class="tform"><div class="cls-head"><h3>' + esc(c.name) + '</h3><span class="fine">' + c.students.length + '人</span></div>' +
     '<div class="tbl-wrap"><table class="ptable"><thead><tr><th>番号</th><th>名前</th><th>直近7日</th><th>最後</th><th>書き直しの平均</th><th>書き取りの平均</th><th></th></tr></thead><tbody>' +
     c.students.map((st) => {
       const a = act[st.id] || {};
@@ -2771,9 +2796,11 @@ function renderTS() {
         '<td class="num">' + (a.last7 || 0) + ' 件</td><td class="' + (a.last ? '' : 'muted') + '">' + (a.last ? fmtDay(a.last) : 'まだ') + '</td>' +
         '<td class="num"' + (a.writeAvg != null ? ' data-s="' + pctBand(a.writeAvg) + '"' : '') + '>' + (a.writeAvg != null ? a.writeAvg + '%' : '—') + '</td>' +
         '<td class="num"' + (a.dictAvg != null ? ' data-s="' + pctBand(a.dictAvg) + '"' : '') + '>' + (a.dictAvg != null ? a.dictAvg + '%' : '—') + '</td>' +
-        '<td><button type="button" class="mini" data-rm="' + esc(st.id) + '">名簿から外す</button></td></tr>';
+        '<td>' + (admin ? '<button type="button" class="mini" data-rm="' + esc(st.id) + '">名簿から外す</button>' : '') + '</td></tr>';
     }).join('') + '</tbody></table></div></div>').join('')
-    : '<div class="empty-card"><p><b>名簿にまだ生徒がいません。</b></p><p class="fine">上のフォームでクラスと名前を追加すると、生徒はログイン画面で自分の名前を選べるようになります。名簿は SpeakLoop と共通です。</p></div>';
+    : '<div class="empty-card"><p><b>名簿にまだ生徒がいません。</b></p><p class="fine">' +
+      (admin ? '上のフォームでクラスと名前を追加すると、生徒はログイン画面で自分の名前を選べるようになります。名簿は SpeakLoop と共通です。'
+        : '管理者が名簿を作ると、ここにクラスごとの取り組みが出ます。') + '</p></div>');
 }
 $('#tsList').addEventListener('click', async (e) => {
   const b = e.target.closest('[data-rm]');
