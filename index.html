@@ -555,11 +555,59 @@ body.gated .toolbar, body.gated .panel, body.gated .foot { display: none !import
 .type-form { flex: 1; min-width: 0; display: flex; gap: 8px; }
 .type-form input { flex: 1; width: 0; min-width: 0; padding: 12px 13px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); }
 
+/* pair practice: two students, one device */
+.pair-box { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md); padding: 16px; display: grid; gap: 12px; min-width: 0; }
+.pair-roles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.pair-box input[type="text"], .pair-box textarea {
+  width: 100%; min-width: 0; padding: 9px 11px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--ink);
+}
+.pair-box textarea { resize: vertical; min-height: 64px; font: inherit; line-height: 1.6; }
+.pair-label { display: grid; gap: 6px; min-width: 0; font-size: var(--fs-sm); font-weight: 700; color: var(--ink-2); }
+.pair-label .swap-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.pair-status { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; min-height: 22px; }
+.pair-btns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.pair-btn {
+  position: relative; display: grid; justify-items: center; align-content: center; gap: 4px;
+  min-height: 128px; padding: 16px 10px; border-radius: var(--r-md); border: 2px solid var(--line); background: var(--surface);
+}
+.pair-btn .pb-letter { font: 700 36px/1 var(--font-display); }
+.pair-btn .pb-role { font-weight: 700; font-size: 16px; line-height: 1.3; overflow-wrap: anywhere; text-align: center; }
+.pair-btn .pb-act { font-size: var(--fs-xs); color: var(--ink-2); text-align: center; }
+.pair-btn[data-who="A"] .pb-letter { color: var(--accent); }
+.pair-btn[data-who="B"] .pb-letter { color: var(--good); }
+.pair-btn:hover:not(:disabled) { border-color: var(--accent); }
+.pair-btn[aria-pressed="true"] { background: var(--rec); border-color: var(--rec); color: var(--rec-ink); }
+.pair-btn[aria-pressed="true"] .pb-letter, .pair-btn[aria-pressed="true"] .pb-act { color: var(--rec-ink); }
+.pair-btn[aria-pressed="true"]::after { content: ""; position: absolute; inset: -6px; border-radius: 18px; border: 2px solid var(--rec); animation: ring 1.4s ease-out infinite; }
+.pair-btn[data-state="wait"] { border-color: var(--rec); border-style: dashed; }
+@keyframes ring { from { opacity: .9; } to { opacity: 0; } }
+.msg.pa { align-self: flex-start; background: var(--accent-soft); border-radius: 4px 16px 16px 16px; }
+.msg.pb { align-self: flex-end; background: var(--good-soft); border-radius: 16px 4px 16px 16px; }
+.msg.live-msg .en { color: var(--ink-2); }
+.msg .t-at { font-weight: 400; font-variant-numeric: tabular-nums; margin-left: 4px; }
+.pair-audio { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.pair-audio audio { flex: 1 1 260px; min-width: 0; max-width: 100%; }
+a.mini { text-decoration: none; }
+.pair-person { border-top: 1px solid var(--line); padding-top: 14px; display: grid; gap: 10px; }
+.pair-person h4 { margin: 0; font-size: var(--fs-md); color: var(--ink); letter-spacing: 0; }
+.pair-person h5 { margin: 0 0 4px; font-size: var(--fs-xs); color: var(--ink-2); letter-spacing: 0.04em; }
+.pair-next { padding: 8px 12px; border-radius: 10px; background: var(--accent-soft); font-size: var(--fs-sm); }
+.pair-card { display: grid; gap: 10px; padding: 12px 14px; border-radius: 12px; border: 1px dashed var(--line); min-width: 0; }
+.pair-card .seg { justify-self: start; }
+.pair-nums { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.pair-nums .chip { min-width: 44px; padding: 6px 10px; font: 700 17px/1.2 var(--font-body); }
+.pair-card-view { display: grid; gap: 4px; padding: 10px 12px; border-radius: 10px; background: var(--surface-2); font-size: var(--fs-sm); min-width: 0; }
+.pair-card-view .pc-title { font-weight: 700; }
+.pair-card-view p { margin: 0; overflow-wrap: anywhere; }
+.pair-card-view ol { margin: 2px 0 0; padding-left: 1.4em; color: var(--ink-2); }
+
 .foot { font-size: var(--fs-xs); color: var(--ink-2); line-height: 1.7; display: grid; gap: 2px; }
 .foot p { margin: 0; }
 
 @media (max-width: 520px) {
-  .tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .pair-roles { grid-template-columns: 1fr; }
+  .pair-btn { min-height: 112px; }
   .login { padding: 16px; }
   .login h2 { font-size: 20px; }
   .name-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -588,6 +636,7 @@ body.gated .toolbar, body.gated .panel, body.gated .foot { display: none !import
 @media (prefers-reduced-motion: reduce) {
   .mic.on::after { animation: none; opacity: .5; }
   .typing i, .rec-tally i { animation: none; opacity: .7; }
+  .pair-btn[aria-pressed="true"]::after { animation: none; opacity: .5; }
   .sentence { transition: none; }
 }
 </style>
@@ -697,6 +746,7 @@ body.gated .toolbar, body.gated .panel, body.gated .foot { display: none !import
       <button type="button" role="tab" id="tabbtn-shadow" aria-controls="tab-shadow" data-tab="shadow" aria-selected="false"><span class="lg">短文音読</span><span class="sm">短文</span></button>
       <button type="button" role="tab" id="tabbtn-passage" aria-controls="tab-passage" data-tab="passage" aria-selected="false"><span class="lg">長文音読</span><span class="sm">長文</span></button>
       <button type="button" role="tab" id="tabbtn-quick" aria-controls="tab-quick" data-tab="quick" aria-selected="false"><span class="lg">瞬間英作文</span><span class="sm">英作文</span></button>
+      <button type="button" role="tab" id="tabbtn-pair" aria-controls="tab-pair" data-tab="pair" aria-selected="false"><span class="lg">ペア練習</span><span class="sm">ペア</span></button>
       <button type="button" role="tab" id="tabbtn-log" aria-controls="tab-log" data-tab="log" aria-selected="false">記録</button>
       <button type="button" role="tab" id="tabbtn-teacher" aria-controls="tab-teacher" data-tab="teacher" aria-selected="false" hidden>先生</button>
     </div>
@@ -918,6 +968,77 @@ body.gated .toolbar, body.gated .panel, body.gated .foot { display: none !import
     </div>
   </section>
 
+  <!-- ===== ペア練習 ===== -->
+  <section class="panel" id="tab-pair" role="tabpanel" aria-labelledby="tabbtn-pair" hidden>
+    <div class="pair-box" id="pairSetup">
+      <span class="eyebrow">2人で1台の端末を使って会話し、文字と声でふりかえります</span>
+      <div class="chips" id="pairScenes" role="group" aria-label="場面"></div>
+      <p class="scenario-desc" id="pairSceneDesc"></p>
+      <div class="pair-card" id="pairCardBox" hidden>
+        <span class="pair-label">シチュエーションカード(客役のカード)</span>
+        <div class="seg small" id="pairCardLv" role="group" aria-label="カードのレベル">
+          <button type="button" data-lv="0" aria-pressed="true">使わない</button>
+          <button type="button" data-lv="1" aria-pressed="false">★</button>
+          <button type="button" data-lv="2" aria-pressed="false">★★</button>
+          <button type="button" data-lv="3" aria-pressed="false">★★★</button>
+        </div>
+        <div class="pair-nums" id="pairCardNums" role="group" aria-label="カード番号" hidden></div>
+        <div class="pair-card-view" id="pairCardView" hidden aria-live="polite"></div>
+      </div>
+      <div class="pair-roles">
+        <label class="pair-label" for="pairRoleA">A の役<input type="text" id="pairRoleA" maxlength="20" autocomplete="off"></label>
+        <label class="pair-label" for="pairRoleB">B の役<input type="text" id="pairRoleB" maxlength="20" autocomplete="off"></label>
+      </div>
+      <div class="actions"><button type="button" class="mini" id="pairSwapRoles">A と B の役を入れかえる</button></div>
+      <label class="pair-label" for="pairMission">ミッション・課題(なくてもよい)
+        <textarea id="pairMission" rows="2" maxlength="300"></textarea>
+      </label>
+      <p class="fine">ミッションを入れると、達成できたかどうかもAIがふりかえります。</p>
+      <label class="check"><input type="checkbox" id="pairRecOpt"> <span id="pairRecLabel">声も録音する(あとで聞き返せます)</span></label>
+      <div class="actions"><button type="button" class="btn primary big" id="pairStart">ペア練習を始める</button></div>
+      <p class="fine" id="pairSetupNote">話す人が、自分のボタンを押してから話します。録音はこの端末の中だけに残り、どこにも送られません。</p>
+    </div>
+
+    <div class="pair-box" id="pairLive" hidden>
+      <p class="fine" id="pairLiveCard" hidden></p>
+      <div class="pair-status">
+        <span class="rec-tally" id="pairTally"><i></i><span id="pairTallyLabel">REC</span> <span id="pairTime">0:00</span></span>
+        <span class="fine" id="pairStateText" aria-live="polite"></span>
+      </div>
+      <div class="pair-btns" id="pairBtns">
+        <button type="button" class="pair-btn" data-who="A" aria-pressed="false"><span class="pb-letter">A</span><span class="pb-role"></span><span class="pb-act"></span></button>
+        <button type="button" class="pair-btn" data-who="B" aria-pressed="false"><span class="pb-letter">B</span><span class="pb-role"></span><span class="pb-act"></span></button>
+      </div>
+      <div class="answer" id="pairTyped" hidden>
+        <div class="live" data-state="idle"><p class="live-text">この画面では声が使えないので、話す内容をキーボードで入力します。</p></div>
+        <form class="type-form" id="pairTypeForm" autocomplete="off">
+          <label class="sr-only" for="pairTypeInput">英語で入力</label>
+          <input id="pairTypeInput" type="text" enterkeyhint="send" placeholder="英語を入力して、話した人のボタンを押す" autocapitalize="off" spellcheck="true">
+        </form>
+        <div class="actions"><button type="button" class="btn" data-type-who="A">A として追加</button><button type="button" class="btn" data-type-who="B">B として追加</button></div>
+      </div>
+      <div class="actions"><button type="button" class="btn primary" id="pairEnd">練習を終える</button></div>
+    </div>
+
+    <div class="chat" id="pairChat" hidden aria-live="polite"></div>
+
+    <div class="pair-box" id="pairResult" hidden>
+      <div class="pair-audio" id="pairAudioBox" hidden>
+        <audio id="pairAudio" controls preload="metadata"></audio>
+        <a class="mini" id="pairSave" download>録音を保存</a>
+      </div>
+      <p class="fine" id="pairStats"></p>
+      <p class="status-line" id="pairNote" hidden></p>
+      <div class="actions">
+        <button type="button" class="btn primary" id="pairFbBtn">AIのフィードバックを見る</button>
+        <button type="button" class="btn" id="pairAgain">次の練習へ</button>
+      </div>
+      <p class="fine" id="pairAiNote"></p>
+    </div>
+
+    <div class="review" id="pairReview" hidden aria-live="polite"></div>
+  </section>
+
   <!-- ===== 記録 ===== -->
   <section class="panel" id="tab-log" role="tabpanel" aria-labelledby="tabbtn-log" hidden>
     <div class="panel-head">
@@ -1094,6 +1215,7 @@ body.gated .toolbar, body.gated .panel, body.gated .foot { display: none !import
   <footer class="foot">
     <p>wpm は1分あたりの語数です。ネイティブの日常会話はおよそ 150 wpm が目安です。</p>
     <p>音声認識は Chrome・Edge・Safari で使えます。文字起こしはブラウザの音声認識機能が行います(Chrome では Google のサーバーで処理されます)。AI に送る文章と練習の記録は、あなたの GAS を通ってスプレッドシートに残ります。</p>
+    <p>ペア練習の録音はその端末の中だけに残り、送信されません。AI のフィードバックを見るときは、文字にした会話だけが送られます。</p>
   </footer>
 </div>
 
@@ -1811,6 +1933,7 @@ function updateAIUI() {
   }
   updateTalkAvailability();
   updateShadowSrcAvailability();
+  updatePairAvailability();
   renderMyControls();
   renderPasSrc();
   renderWho();
@@ -1957,7 +2080,7 @@ $$('#levelSeg button').forEach((b) => b.addEventListener('click', () => {
 }));
 
 /* ================= tabs ================= */
-const TABS = ['assign', 'talk', 'shadow', 'passage', 'quick', 'log', 'teacher'];
+const TABS = ['assign', 'talk', 'shadow', 'passage', 'quick', 'pair', 'log', 'teacher'];
 const tabVisible = (t) => !$('#tabbtn-' + t).hidden;
 const defaultTab = () => (who && who.role === 'student' ? 'assign' : who && who.role === 'teacher' ? 'teacher' : 'talk');
 var currentTab = 'talk'; // var: read by updateAIUI, which can run before this line on boot
@@ -1967,6 +2090,7 @@ function showTab(name, fromHash) {
     TTS.stop();
     talkBar.abort(); shadowBar.abort(); quickBar.abort(); pasBar.abort();
     if (quick.state === 'running' || quick.state === 'prompting') resetQuick();
+    if (currentTab === 'pair') pairLeave(); // finish a running pair session so its transcript and recording are kept
   }
   currentTab = name;
   TABS.forEach((t) => {
@@ -3609,6 +3733,565 @@ $('#quickReveal').addEventListener('click', () => {
   renderQuickResult({ revealed: true });
 });
 $('#quickNext').addEventListener('click', () => { const n = quickItems().length; if (!n) return; quick.idx = (quick.idx + 1) % n; resetQuick(); });
+
+/* ================= mode 5: pair practice (two students, one device) ================= */
+/*
+ * Two students share one device. Whoever is about to speak presses their own button (A or B), so every line of the
+ * transcript knows its speaker: speech recognition cannot tell two voices apart. The whole talk can also be recorded
+ * for listening back. The recording never leaves this device; only the transcript is sent, when the AI review is asked for.
+ */
+const PAIR_MAX_SEC = 6 * 60;
+const PAIR_MENU = [
+  'Menu at Global Bites Cafe (US dollars):',
+  '- Mains: Classic Cheeseburger $9.50 (beef patty, cheddar, lettuce, tomato, onion; can be made with no onion), Spicy Seafood Pasta $11.00 (shrimp and squid, spicy tomato sauce), Healthy Garden Salad $7.00 (mixed greens, cherry tomatoes, cucumbers, light vinaigrette), Chicken Caesar Wrap $8.50 (grilled chicken, romaine lettuce, parmesan, Caesar dressing).',
+  '- Sides: Crispy French Fries $4.00, Garlic Bread $3.50 (toasted baguette with garlic herb butter).',
+  '- Drinks: Fresh Orange Juice $3.50, Iced Green Tea $3.00 (unsweetened), Coffee $3.50 (hot or iced).',
+  '- Desserts: New York Cheesecake $5.00, Warm Chocolate Brownie $4.50 (baked with walnuts).',
+  'In the role play a dish may be sold out, and some customers have a budget of $15.',
+].join('\n');
+const PAIR_SCENES = [
+  { id: 'cafe', name: 'カフェで注文', a: '客', b: '店員',
+    desc: 'Global Bites Cafe での注文の場面です。AI はメニューと値段を知っているので、言った値段や合計が正しいかも確かめます。',
+    mission: '例: トマトが苦手。トマトが入っているか確かめて、自分に合う料理を注文しよう!',
+    context: 'Ordering at Global Bites Cafe. One student is the customer (客) and the other is the staff member (店員). The staff member should greet the customer, take the order, suggest a drink, confirm the order and tell the total. The customer should order politely, ask questions when needed and thank the staff.\n' +
+      PAIR_MENU + '\nIf anyone says a price or a total, check it against the menu and point out any mistake.' },
+  { id: 'interview', name: 'インタビュー', a: 'インタビューする人', b: '答える人',
+    desc: '一人が質問して、もう一人が答えます。答えに理由や例をそえる練習や、答えを受けて質問を続ける練習に使えます。',
+    mission: '例: 週末の過ごし方について、3つ以上質問する',
+    context: 'An interview between two classmates. The interviewer (インタビューする人) asks about the other student\'s life, interests and opinions, and should ask clear questions and follow-up questions. The other student (答える人) should answer with reasons or examples.' },
+  { id: 'free', name: '自由な会話', a: 'Aさん', b: 'Bさん',
+    desc: '話題は自由です。相手の話に反応したり、質問を返したりして、会話を続けてみましょう。',
+    mission: '例: 最近うれしかったことを話し、相手にも質問する',
+    context: 'A free conversation between two classmates. Both should share their ideas, react to what the other says and ask questions to keep the conversation going.' },
+];
+const canRecordAudio = () => !micHard && !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia) && typeof window.MediaRecorder === 'function';
+const mmss = (s) => { s = Math.max(0, Math.floor(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+const pad2 = (n) => String(n).padStart(2, '0');
+/* Situation cards of the café unit (customer side): level 1-3 → cards ①-⑩ as [situation, mission, steps] */
+const PAIR_CARDS = {"1":[["おなかがペコペコ。しっかり食べたい。","メイン1品と飲み物1品を、ていねいに注文しよう！",["メニューから「メイン1品」と「飲み物1品」を選ぶ。","店員に聞かれたら、英語で注文する。","店員の確認を聞いて、お礼を言う。"]],["甘いものが食べたい。","デザート1品と飲み物1品を、ていねいに注文しよう！",["メニューから「デザート1品」と「飲み物1品」を選ぶ。","店員に聞かれたら、英語で注文する。","店員の確認を聞いて、お礼を言う。"]],["暑い日で、のどがかわいている。","冷たい飲み物1品とサイド1品を、ていねいに注文しよう！",["メニューから「冷たい飲み物1品」と「サイド1品」を選ぶ。","店員に聞かれたら、英語で注文する。","店員の確認を聞いて、お礼を言う。"]],["朝から何も食べていない。コーヒーが大好き。","メイン1品とコーヒーを注文し、ホットかアイスかも伝えよう！",["メニューから「メイン1品」を選び、コーヒーはホットかアイスか決める。","店員に聞かれたら、英語で注文する。","「Hot or iced?」と聞かれたら答え、お礼を言う。聞かれなければ自分から言う。"]],["部活のあと、友だちと2人で来た。のどがかわいている。","同じ飲み物を2つと、サイド1品を、ていねいに注文しよう！",["メニューから「2人で飲む飲み物」と「サイド1品」を選ぶ。","店員に聞かれたら、数を言って注文する。","店員の確認を聞いて、お礼を言う。"]],["最近、野菜をあまり食べていない。","ヘルシーなメイン1品と飲み物1品を、ていねいに注文しよう！",["メニューから「ヘルシーなメイン1品」と「飲み物1品」を選ぶ。","店員に聞かれたら、英語で注文する。","「Anything else?」に答えてお礼を言う（聞かれなければ自分から）。"]],["おなかがすいている。食後に甘いものも食べたい。","メイン1品とデザート1品を注文し、店員の確認をよく聞こう！",["メニューから「メイン1品」と「デザート1品」を選ぶ。","店員に聞かれたら、英語で注文する。","店員の確認をよく聞き、合っていればお礼、ちがっていれば直す。"]],["友だちに「オレンジジュースとブラウニーを買ってきて」と頼まれた。","頼まれた2品を、まちがえずにていねいに注文しよう！",["頼まれたもの（オレンジジュースとブラウニー）を、メニューで確かめる。","店員に聞かれたら、Can I have ~? で注文する。","店員の確認を聞いて、お礼を言う。"]],["お店がにぎやかで、店員の声が聞こえにくい。","聞き取れなかったら聞き返して、注文を最後まで終えよう！",["メニューから「メイン1品」と「飲み物1品」を選び、英語で注文する。","合計金額を聞いたら、もう一度言ってもらう。","金額が分かったら、お礼を言う。"]],["初めて来た店。どれがおいしいか分からない。","店員におすすめを聞いて、その料理と飲み物を注文しよう！",["店員に聞かれたら、おすすめを聞く。","すすめられた料理と、飲み物1品を注文する。","合計金額を聞いて、お金をわたし、お礼を言う。"]]],"2":[["シーフード（seafood）のアレルギーがある。","シーフードが入っていないか確かめてから注文しよう！",["注文する前に、シーフードが入っているか質問する。","アレルギーを伝えて、メイン1品と飲み物1品を注文する。","合計金額を聞いて、お礼を言う。"]],["玉ねぎ（onion）が苦手。何を食べるか決めていない。","おすすめを聞いて、玉ねぎ抜きで注文しよう！",["店員に、おすすめを聞く。","おすすめを玉ねぎ抜きで注文し、飲み物も1品頼む。","合計金額を聞いて、お礼を言う。"]],["ナッツ（nuts）のアレルギーがある。デザートが食べたい。","ナッツが入っていないか確かめてから、デザートを注文しよう！",["注文する前に、デザートにナッツが入っているか質問する。","アレルギーを伝えて、デザート1品と飲み物1品を注文する。","合計金額を聞いて、お礼を言う。"]],["チーズ（cheese）が苦手。Chicken Caesar Wrap が気になる。","チーズが入っているか確かめて、自分に合う料理を注文しよう！",["注文する前に、ラップにチーズが入っているか質問する。","苦手なものを伝えて、チーズの入っていないメインと飲み物を注文する。","合計金額を聞いて、お礼を言う。"]],["辛いもの（spicy food）が苦手。でも、パスタが好き。","どれくらい辛いか確かめて、自分に合う料理を注文しよう！",["注文する前に、パスタがどれくらい辛いか質問する。","辛いなら、ほかのメインを選んで、飲み物も1品注文する。","合計金額を聞いて、お礼を言う。"]],["デザートを1つ食べたい。チーズケーキとブラウニーで迷っている。","どちらがおすすめか聞いて、1つ選んで注文しよう！",["どちらがおすすめか質問する（A は上げて、B は下げて読む）。","店員の答えを聞いて、デザート1品と飲み物1品を注文する。","合計金額を聞いて、お礼を言う。"]],["甘い飲み物（sweet drinks）が苦手。","甘くない飲み物か確かめてから、メインと一緒に注文しよう！",["注文する前に、飲み物が甘いかどうか質問する。","甘くない飲み物と、メイン1品を注文する。","合計金額を聞いて、お礼を言う。"]],["トマト（tomato）が苦手。サラダが気になっている。","トマトが入っているか確かめて、自分に合う料理を注文しよう！",["注文する前に、サラダにトマトが入っているか質問する。","入っていたら、トマトのないメインを聞いて、飲み物と注文する。","合計金額を聞いて、お礼を言う。"]],["サイドを1つ食べたい。できるだけ安いほうがいい。","どちらが安いか質問して、選んだサイドと飲み物を注文しよう！",["ポテトとガーリックパンのどちらが安いか質問する。","安いほうのサイドと、飲み物1品を注文する。","合計金額を聞いて、お礼を言う。"]],["3品頼みたいが、全部食べられるか少し心配。","注文したあとでデザートを取り消し、新しい合計を確認しよう！",["メイン・飲み物・デザートを1品ずつ注文する。","店員の確認を聞いたら、デザートを取り消す。","新しい合計金額を聞いて、お礼を言う。"]]],"3":[["Spicy Seafood Pasta が食べたくて来た。予算は $15。","品切れに対応して、理由をつけてほかの料理を注文しよう！",["Spicy Seafood Pasta を注文する。店員に「品切れ」と言われる。","ほかの料理を選び、理由を1文そえる。","合計が $15 以内になるように1品足して、金額を確認する。"]],["おこづかいが少なくて、予算は $15 だけ。","メイン・サイド・飲み物を、予算内で注文しよう！",["メイン・サイド・飲み物を1品ずつ注文する。","合計金額を聞く。","$15 を超えていたら、1品やめて理由を言う。超えていなければ、お礼を言う。"]],["友だちと2人で来た。友だちはシーフードのアレルギー。","友だちの分も注文し、最後に注文を1つ変えよう！",["自分と友だちの料理を注文する。","友だちのアレルギーを伝えて、入っていないか確かめる。","店員が復唱したら、自分の料理を変えて理由を言う。"]],["友だちの誕生日。2人分のデザートと飲み物を、予算 $15 でごちそうしたい。","数を言って注文し、予算に合うように変えて、理由もそえよう！",["デザートと飲み物を、2つずつ注文する。","合計を聞き、$15 を超えていたら、安いものに変える。","理由を言って、最後にお礼を言う。"]],["最初は飲み物だけのつもり。予算は $15。","途中で注文を追加し、予算に合わせて決めよう！理由もそえる。",["まず、飲み物だけを注文する。","店員が復唱したら、料理を1品追加して、理由を言う。","デザートも頼めるか聞き、$15 を超えるならやめて、お礼を言う。"]],["お肉（meat）を食べない。とてもおなかがすいている。予算は $15。","肉なしの料理を聞いて、予算内で注文しよう！理由もそえる。",["肉が入っていない料理を、店員に聞く。","その料理とサイドを注文し、理由をそえる。","もう1品足しても $15 以内か聞いて、決める。"]],["健康のため、油っこいもの（greasy food）をひかえている。","おすすめが合わなければ、理由をつけて断り、別の料理を選ぼう！",["店員に、今日のおすすめを聞く。","合わなければ、理由をつけてていねいに断り、別の料理を選ぶ。","飲み物も1品足して、合計を確認する。"]],["友だちと2人で来た。お金は2人で $15 しかない。","シェアできるものを相談して、2人分を予算内で注文しよう！",["予算を伝えて、2人でシェアできるものを店員に相談する。","サイドと飲み物を、2人分になるように注文する。","合計を確認し、予算内ならお礼、超えていたら1品変える。"]],["初めて来た店。サラダとラップのどちらにするか決められない。","2つの料理のちがいを質問して比べ、理由をつけて注文しよう！",["2つの料理に、それぞれ何が入っているか質問する。","答えを聞いて1つ選び、理由をそえて注文する。","飲み物も1品頼んで、合計を確認する。"]],["先週も来店して、Chicken Caesar Wrap がとてもおいしかった。","前回の感想を伝えて同じ料理を頼み、新しいサイドにも挑戦しよう！",["前回食べた料理と、その感想を店員に伝える。","同じ料理を注文し、おすすめのサイドを聞く。","すすめられたサイドも頼んで、合計を確認する。"]]]};
+const CARD_NUM = ['①', '②', '③', '④', '⑤', '⑥', '⑦', '⑧', '⑨', '⑩'];
+const CARD_LV = { 1: ['★', 'Basic'], 2: ['★★', 'Standard'], 3: ['★★★', 'Advanced'] };
+const cardAt = (lv, n) => { const x = PAIR_CARDS[lv] && PAIR_CARDS[lv][n - 1]; return x ? { lv, n, s: x[0], m: x[1], steps: x[2] } : null; };
+const cardLabel = (c) => CARD_LV[c.lv][0] + ' ' + CARD_LV[c.lv][1] + ' カード' + CARD_NUM[c.n - 1];
+
+var pair = null; // var: updateAIUI can run before this block
+{
+  const saved = store.get(ukey('pairSetup'), {}) || {};
+  pair = {
+    scene: PAIR_SCENES.find((s) => s.id === saved.scene) || PAIR_SCENES[0],
+    phase: 'setup', // setup → starting → live → ending → done
+    roles: { A: '', B: '' }, mission: '', typed: false,
+    turns: [], cur: null, next: null, handle: null, stopping: false, onStopped: null,
+    rec: null, recNote: '', audio: null, t0: 0, durSec: 0, tick: 0, gen: 0, ctl: null,
+    pick: { lv: 0, n: 0 }, card: null, // pick: the card chosen on the setup screen; card: the one used in this session
+  };
+  const pk = saved.pick || {};
+  if (CARD_LV[pk.lv]) pair.pick = { lv: Number(pk.lv), n: cardAt(pk.lv, pk.n) ? Number(pk.n) : 0 };
+  $('#pairRoleA').value = saved.a || '';
+  $('#pairRoleB').value = saved.b || '';
+  $('#pairMission').value = saved.mission || '';
+  $('#pairRecOpt').checked = saved.rec !== false;
+}
+const pairRole = (w) => ($('#pairRole' + w).value.trim() || (w === 'A' ? pair.scene.a : pair.scene.b));
+const pairElapsed = () => (performance.now() - pair.t0) / 1000;
+const pairSaid = () => pair.turns.filter((t) => t.text);
+const pickedCard = () => (pair.scene.id === 'cafe' && pair.pick.lv && pair.pick.n ? cardAt(pair.pick.lv, pair.pick.n) : null);
+
+function savePairSetup() {
+  store.set(ukey('pairSetup'), {
+    scene: pair.scene.id, a: $('#pairRoleA').value.trim(), b: $('#pairRoleB').value.trim(),
+    mission: $('#pairMission').value.trim(), rec: $('#pairRecOpt').checked, pick: pair.pick,
+  });
+}
+function renderPairSetup() {
+  $('#pairScenes').innerHTML = PAIR_SCENES.map((s) => '<button type="button" class="chip" data-id="' + s.id + '" aria-pressed="' + (s === pair.scene) + '">' + esc(s.name) + '</button>').join('');
+  $('#pairSceneDesc').textContent = pair.scene.desc;
+  $('#pairRoleA').placeholder = pair.scene.a;
+  $('#pairRoleB').placeholder = pair.scene.b;
+  $('#pairMission').placeholder = pair.scene.mission;
+  const can = canRecordAudio();
+  $('#pairRecOpt').disabled = !can;
+  if (!can) $('#pairRecOpt').checked = false;
+  $('#pairRecLabel').textContent = can ? '声も録音する(あとで聞き返せます)' : '声の録音は、この画面では使えません';
+  renderPairCard();
+}
+function renderPairCard() {
+  $('#pairCardBox').hidden = pair.scene.id !== 'cafe';
+  const lv = pair.pick.lv, n = pair.pick.n;
+  $$('#pairCardLv button').forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.lv) === lv)));
+  const nums = $('#pairCardNums');
+  nums.hidden = !lv;
+  nums.innerHTML = lv ? CARD_NUM.map((s, i) => '<button type="button" class="chip" data-n="' + (i + 1) + '" aria-pressed="' + (n === i + 1) + '" aria-label="カード' + s + '">' + s + '</button>').join('') +
+    '<button type="button" class="mini" data-n="rand">ランダムに選ぶ</button>' : '';
+  const c = pickedCard(), view = $('#pairCardView');
+  view.hidden = !lv;
+  if (c) {
+    view.innerHTML = '<span class="pc-title">' + esc(cardLabel(c)) + '</span><p><b>状況</b> ' + esc(c.s) + '</p><p><b>ミッション</b> ' + esc(c.m) + '</p>' +
+      '<ol>' + c.steps.map((t) => '<li>' + esc(t) + '</li>').join('') + '</ol>';
+  } else if (lv) view.innerHTML = '<p>引いたカードの番号を選んでください。</p>';
+}
+// The mission box follows the chosen card. Choosing "使わない" clears a card's mission, but not one the students typed.
+function setPairPick(lv, n) {
+  const before = pickedCard();
+  pair.pick = { lv, n: lv ? n : 0 };
+  const after = pickedCard(), ta = $('#pairMission');
+  if (after) ta.value = after.m;
+  else if (before && ta.value.trim() === before.m) ta.value = '';
+  renderPairCard();
+  savePairSetup();
+}
+$('#pairCardLv').addEventListener('click', (e) => {
+  const b = e.target.closest('button');
+  if (b && Number(b.dataset.lv) !== pair.pick.lv) setPairPick(Number(b.dataset.lv), pair.pick.n);
+});
+$('#pairCardNums').addEventListener('click', (e) => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  setPairPick(pair.pick.lv, b.dataset.n === 'rand' ? 1 + Math.floor(Math.random() * CARD_NUM.length) : Number(b.dataset.n));
+});
+// Typing a different mission means the practice no longer follows the card.
+$('#pairMission').addEventListener('input', () => {
+  const c = pickedCard();
+  if (c && $('#pairMission').value.trim() !== c.m) { pair.pick = { lv: 0, n: 0 }; renderPairCard(); savePairSetup(); }
+});
+$('#pairScenes').addEventListener('click', (e) => {
+  const b = e.target.closest('.chip');
+  const s = b && PAIR_SCENES.find((x) => x.id === b.dataset.id);
+  if (!s || s === pair.scene) return;
+  const card = pickedCard();
+  if (card && $('#pairMission').value.trim() === card.m) $('#pairMission').value = '';
+  pair.pick = { lv: 0, n: 0 }; // the cards belong to the café scene
+  pair.scene = s;
+  $('#pairRoleA').value = ''; $('#pairRoleB').value = ''; // custom role names belonged to the other scene
+  renderPairSetup();
+  savePairSetup();
+});
+['#pairRoleA', '#pairRoleB', '#pairMission', '#pairRecOpt'].forEach((s) => $(s).addEventListener('change', savePairSetup));
+$('#pairSwapRoles').addEventListener('click', () => {
+  const a = pairRole('A'), b = pairRole('B');
+  $('#pairRoleA').value = b; $('#pairRoleB').value = a;
+  savePairSetup();
+});
+
+/* ----- recording (MediaRecorder) ----- */
+async function openRecorder() {
+  let stream;
+  try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); }
+  catch (e) { return null; }
+  const type = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/aac'].find((t) => {
+    try { return MediaRecorder.isTypeSupported(t); } catch (e) { return false; }
+  }) || '';
+  let mr;
+  try { mr = new MediaRecorder(stream, type ? { mimeType: type } : undefined); }
+  catch (e) { stream.getTracks().forEach((t) => t.stop()); return null; }
+  const r = { stream, mr, chunks: [], type: mr.mimeType || type };
+  mr.ondataavailable = (e) => { if (e.data && e.data.size) r.chunks.push(e.data); };
+  return r;
+}
+// Stops the recording; resolves to { url, type } (or null when discarded or empty).
+function closeRecorder(discard) {
+  const r = pair.rec;
+  pair.rec = null;
+  if (!r) return Promise.resolve(null);
+  return new Promise((resolve) => {
+    let done = false;
+    const fin = () => {
+      if (done) return;
+      done = true;
+      r.stream.getTracks().forEach((t) => { try { t.stop(); } catch (e) { /* ignore */ } });
+      if (discard || !r.chunks.length) { resolve(null); return; }
+      const blob = new Blob(r.chunks, { type: r.type || r.chunks[0].type || 'audio/webm' });
+      resolve({ url: URL.createObjectURL(blob), type: blob.type });
+    };
+    if (r.mr.state === 'inactive') { fin(); return; }
+    r.mr.addEventListener('stop', fin);
+    setTimeout(fin, 3000);
+    try { r.mr.stop(); } catch (e) { fin(); }
+  });
+}
+// MediaRecorder's webm files carry no length, so the player cannot jump to a time until the length is found once.
+function fixAudioLength(au) {
+  au.addEventListener('loadedmetadata', () => {
+    if (au.duration !== Infinity && !Number.isNaN(au.duration)) return;
+    const back = () => { au.removeEventListener('timeupdate', back); au.currentTime = 0; };
+    au.addEventListener('timeupdate', back);
+    au.currentTime = 1e101;
+  }, { once: true });
+}
+
+/* ----- session ----- */
+function pairReset() {
+  pair.gen++;
+  if (pair.ctl) { pair.ctl.abort(); pair.ctl = null; }
+  if (pair.audio) { URL.revokeObjectURL(pair.audio.url); pair.audio = null; }
+  const au = $('#pairAudio');
+  au.pause(); au.removeAttribute('src'); au.load();
+  Object.assign(pair, { turns: [], cur: null, next: null, handle: null, stopping: false, onStopped: null, recNote: '', durSec: 0 });
+  $('#pairChat').innerHTML = '';
+  $('#pairChat').hidden = true;
+  $('#pairResult').hidden = true;
+  $('#pairReview').hidden = true;
+  $('#pairReview').innerHTML = '';
+}
+
+async function pairStart() {
+  if (pair.phase === 'starting' || pair.phase === 'live' || pair.phase === 'ending') return;
+  savePairSetup();
+  pairReset();
+  const my = ++pair.gen;
+  pair.roles = { A: pairRole('A'), B: pairRole('B') };
+  pair.mission = $('#pairMission').value.trim();
+  pair.card = pickedCard();
+  pair.typed = micUnavailable();
+  pair.phase = 'starting';
+  const btn = $('#pairStart');
+  btn.disabled = true;
+  if (!pair.typed && $('#pairRecOpt').checked && canRecordAudio()) {
+    btn.textContent = 'マイクを準備しています…';
+    const r = await openRecorder();
+    if (my !== pair.gen) { if (r) r.stream.getTracks().forEach((t) => t.stop()); return; } // left the tab meanwhile
+    if (r) pair.rec = r; else pair.recNote = 'denied';
+  }
+  btn.disabled = false;
+  btn.textContent = 'ペア練習を始める';
+  pair.phase = 'live';
+  pair.t0 = performance.now();
+  if (pair.rec) {
+    try { pair.rec.mr.start(1000); } catch (e) { closeRecorder(true); pair.recNote = 'failed'; }
+  }
+  $('#pairSetup').hidden = true;
+  $('#pairLive').hidden = false;
+  $('#pairLiveCard').hidden = !pair.mission;
+  $('#pairLiveCard').textContent = pair.card ? cardLabel(pair.card) + ' ミッション: ' + pair.card.m : 'ミッション: ' + pair.mission;
+  $('#pairChat').hidden = false;
+  $('#pairBtns').hidden = pair.typed;
+  $('#pairTyped').hidden = !pair.typed;
+  $('#pairEnd').disabled = false;
+  $('#pairTallyLabel').textContent = pair.rec ? 'REC' : pair.typed ? '入力' : '文字起こし';
+  clearInterval(pair.tick);
+  pair.tick = setInterval(pairTick, 250);
+  pairTick();
+  renderPairBtns();
+  $('#pairLive').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  if (pair.typed) $('#pairTypeInput').focus();
+}
+$('#pairStart').addEventListener('click', pairStart);
+
+function pairTick() {
+  if (pair.phase !== 'live') return;
+  const s = pairElapsed();
+  $('#pairTime').textContent = mmss(s);
+  if (s >= PAIR_MAX_SEC) pairEnd('time');
+}
+
+function renderPairBtns() {
+  $$('#pairBtns .pair-btn').forEach((b) => {
+    const w = b.dataset.who;
+    const on = pair.cur === w && !pair.stopping;
+    const wait = pair.next === w;
+    b.setAttribute('aria-pressed', String(on));
+    b.dataset.state = wait ? 'wait' : '';
+    $('.pb-role', b).textContent = pair.roles[w];
+    $('.pb-act', b).textContent = on ? '話しています(もう一度押すと止まる)' : wait ? '準備しています…' : 'が話す';
+  });
+  const st = $('#pairStateText');
+  if (pair.typed) st.textContent = '英語を入力して、話した人のボタンを押します。';
+  else if (pair.next) st.textContent = pair.next + ' に代わります。ボタンが赤くなってから話してください。';
+  else if (pair.cur && !pair.stopping) st.textContent = pair.cur + '(' + pair.roles[pair.cur] + ')の声を文字にしています。代わるときは相手のボタンを押します。';
+  else st.textContent = '話す人が、自分のボタンを押してから話します。';
+}
+
+function pairPress(w) {
+  if (pair.phase !== 'live') return;
+  if (!pair.handle) { beginPairTurn(w); return; }
+  pair.next = pair.cur === w && !pair.stopping ? null : w; // pressing your own lit button pauses; the other button hands over
+  pairStopTurn();
+  renderPairBtns();
+}
+$$('#pairBtns .pair-btn').forEach((b) => b.addEventListener('click', () => pairPress(b.dataset.who)));
+function pairStopTurn() {
+  if (!pair.handle || pair.stopping) return;
+  pair.stopping = true;
+  pair.handle.stop();
+}
+
+function beginPairTurn(w) {
+  pair.next = null;
+  pair.stopping = false;
+  const turn = { who: w, t: pairElapsed(), text: '' };
+  pair.turns.push(turn);
+  turn.el = addPairMsg(turn, true);
+  pair.cur = w;
+  const my = pair.gen;
+  pair.handle = listen({
+    continuous: true, persist: true,
+    onInterim: (t) => {
+      if (my !== pair.gen) return;
+      turn.text = t;
+      setPairMsgText(turn, t);
+    },
+    onDone: (r) => {
+      if (my !== pair.gen) return;
+      const asked = pair.stopping;
+      pair.handle = null; pair.stopping = false; pair.cur = null;
+      turn.text = String(r.text || '').trim();
+      finishPairMsg(turn);
+      // Some devices cannot record and turn speech into text at the same time: keep the text, drop the recording.
+      if (r.error === 'audio-capture' && pair.rec) {
+        closeRecorder(true);
+        pair.recNote = 'conflict';
+        $('#pairRecOpt').checked = false;
+        savePairSetup();
+        $('#pairTallyLabel').textContent = '文字起こし';
+        $('#micNotice').hidden = true;
+        if (!pair.onStopped && pair.phase === 'live') { beginPairTurn(pair.next || w); return; }
+      }
+      if (pair.onStopped) { const f = pair.onStopped; pair.onStopped = null; f(); return; }
+      if (r.error && FATAL_MIC.includes(r.error)) { pairEnd('mic'); return; }
+      if (pair.next && pair.phase === 'live') { beginPairTurn(pair.next); return; }
+      renderPairBtns();
+      if (!asked && pair.phase === 'live') $('#pairStateText').textContent = '文字起こしが止まりました。話す人が、もう一度自分のボタンを押してください。';
+    },
+  });
+  renderPairBtns();
+}
+
+function addPairMsg(turn, live) {
+  const el = document.createElement('div');
+  el.className = 'msg ' + (turn.who === 'A' ? 'pa' : 'pb') + (live ? ' live-msg' : '');
+  el.innerHTML = '<div class="who">' + turn.who + ' · ' + esc(pair.roles[turn.who]) + '<span class="t-at">' + mmss(turn.t) + '</span></div>' +
+    '<p class="en"></p><div class="msg-tools" hidden></div>';
+  $('.en', el).textContent = live ? '…' : turn.text;
+  const chat = $('#pairChat');
+  chat.append(el);
+  chat.scrollTop = chat.scrollHeight;
+  return el;
+}
+function setPairMsgText(turn, t) {
+  $('.en', turn.el).textContent = t || '…';
+  const chat = $('#pairChat');
+  chat.scrollTop = chat.scrollHeight;
+}
+function finishPairMsg(turn) {
+  if (!turn.text) { turn.el.remove(); pair.turns = pair.turns.filter((x) => x !== turn); return; }
+  turn.el.classList.remove('live-msg');
+  $('.en', turn.el).textContent = turn.text;
+}
+
+/* keyboard fallback: browsers without speech recognition, or a page shown inside another page */
+function addTypedTurn(w) {
+  if (pair.phase !== 'live') return;
+  const input = $('#pairTypeInput');
+  const text = input.value.trim();
+  if (!text) { input.focus(); return; }
+  input.value = '';
+  const turn = { who: w, t: pairElapsed(), text };
+  pair.turns.push(turn);
+  turn.el = addPairMsg(turn, false);
+  input.focus();
+}
+$('#pairTypeForm').addEventListener('submit', (e) => {
+  e.preventDefault(); // Enter alone cannot know who said it
+  const live = $('#pairTyped .live');
+  live.dataset.state = 'error';
+  $('.live-text', live).textContent = '話した人のボタン(A として追加 / B として追加)を押してください。';
+});
+$$('[data-type-who]').forEach((b) => b.addEventListener('click', () => addTypedTurn(b.dataset.typeWho)));
+
+async function pairEnd(reason) {
+  if (pair.phase !== 'live') return;
+  pair.phase = 'ending';
+  pair.durSec = pairElapsed();
+  clearInterval(pair.tick);
+  pair.next = null;
+  const my = pair.gen;
+  $('#pairEnd').disabled = true;
+  $('#pairStateText').textContent = 'まとめています…';
+  if (pair.handle) await new Promise((res) => { pair.onStopped = res; pair.stopping = false; pairStopTurn(); });
+  const audio = await closeRecorder(false);
+  if (my !== pair.gen) { if (audio) URL.revokeObjectURL(audio.url); return; }
+  pair.audio = audio;
+  pair.phase = 'done';
+  if (pairSaid().length) bumpToday();
+  renderPairResult(reason);
+}
+$('#pairEnd').addEventListener('click', () => pairEnd('user'));
+function pairLeave() {
+  if (!pair) return;
+  if (pair.phase === 'live') pairEnd('leave');
+  else if (pair.phase === 'starting') {
+    pair.gen++;
+    pair.phase = 'setup';
+    $('#pairStart').disabled = false;
+    $('#pairStart').textContent = 'ペア練習を始める';
+  }
+}
+
+function renderPairResult(reason) {
+  $('#pairLive').hidden = true;
+  $('#pairResult').hidden = false;
+  const said = pairSaid();
+  $('#pairChat').hidden = !said.length;
+  const tally = (w) => {
+    const ts = said.filter((t) => t.who === w);
+    return w + '(' + pair.roles[w] + '): ' + ts.length + ' 回・' + ts.reduce((n, t) => n + wordCount(t.text), 0) + ' 語';
+  };
+  $('#pairStats').textContent = tally('A') + ' / ' + tally('B') + ' / 練習時間 ' + mmss(pair.durSec);
+  const box = $('#pairAudioBox');
+  box.hidden = !pair.audio;
+  if (pair.audio) {
+    const au = $('#pairAudio');
+    fixAudioLength(au);
+    au.src = pair.audio.url;
+    const ext = /mp4|aac|m4a/.test(pair.audio.type) ? 'm4a' : /ogg/.test(pair.audio.type) ? 'ogg' : 'webm';
+    const d = new Date();
+    const save = $('#pairSave');
+    save.href = pair.audio.url;
+    save.download = 'SpeakLoop-pair-' + d.getFullYear() + pad2(d.getMonth() + 1) + pad2(d.getDate()) + '-' + pad2(d.getHours()) + pad2(d.getMinutes()) + '.' + ext;
+    said.forEach((turn) => {
+      const tools = $('.msg-tools', turn.el);
+      tools.innerHTML = '<button type="button" class="mini">' + ICON.play + 'この発言を聞く</button>';
+      tools.hidden = false;
+      tools.firstChild.addEventListener('click', () => {
+        TTS.stop();
+        au.currentTime = Math.max(0, turn.t - 0.3);
+        const p = au.play();
+        if (p && p.catch) p.catch(() => { /* the viewer can press play */ });
+      });
+    });
+  }
+  const notes = [];
+  if (reason === 'time') notes.push((PAIR_MAX_SEC / 60) + '分たったので、自動で終わりました。');
+  if (reason === 'mic') notes.push('マイクが使えなくなったので、練習を終えました。上の案内を確かめてください。');
+  if (pair.recNote === 'conflict') notes.push('この端末では、録音と文字起こしを同時に使えませんでした。録音をやめて文字起こしだけで続けました(次からは録音なしで始まります)。');
+  else if (pair.recNote === 'denied') notes.push('マイクで録音する許可が得られなかったので、録音なしで練習しました。');
+  else if (pair.recNote === 'failed') notes.push('この端末では録音を始められなかったので、録音なしで練習しました。');
+  if (!said.length) {
+    notes.push(pair.audio
+      ? '会話を文字にできませんでした。録音は聞き返せます。文字にならないときは、「声も録音する」をオフにして試してください。'
+      : '会話を文字にできませんでした。マイクに近づいて、はっきり話してみましょう。');
+  }
+  const note = $('#pairNote');
+  note.textContent = notes.join(' ');
+  note.hidden = !notes.length;
+  updatePairAvailability();
+  $('#pairResult').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function updatePairAvailability() {
+  if (!pair) return;
+  const said = pairSaid();
+  const both = said.some((t) => t.who === 'A') && said.some((t) => t.who === 'B');
+  $('#pairFbBtn').disabled = !aiUsable() || !both || !!pair.ctl;
+  $('#pairAiNote').textContent = !aiUsable()
+    ? 'AI のフィードバックは、GAS に接続すると使えます。録音と文字起こしは、このまま使えます。'
+    : !both && pair.phase === 'done' ? 'A と B の両方が話すと、AI のフィードバックが見られます。' : '';
+}
+
+$('#pairAgain').addEventListener('click', () => {
+  if (pair.ctl) { pair.ctl.abort(); pair.ctl = null; updatePairAvailability(); }
+  pair.phase = 'setup';
+  $('#pairSetup').hidden = false;
+  $('#pairSetupNote').textContent = '前の会話と録音は、次の練習を始めると消えます。録音を残したいときは、先に「録音を保存」を押してください。';
+  $('#pairSetup').scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
+
+/* ----- AI review ----- */
+function pairMissionLines() {
+  const c = pair.card;
+  if (!c) return [pair.mission ? 'Mission for this practice (written in Japanese by the teacher or the students): ' + pair.mission : 'No mission was given.'];
+  return [
+    'The customer (客) is following this situation card, written in Japanese. Judge "task" by whether the customer completed its mission. The staff member (店員) follows a common card: greet, take the order on the register, suggest a drink, repeat the order and tell the total.',
+    'Card: ' + CARD_LV[c.lv][0] + ' ' + CARD_LV[c.lv][1] + ' card ' + c.n,
+    'Situation: ' + c.s,
+    'Mission: ' + c.m,
+    'Steps: ' + c.steps.map((t, i) => (i + 1) + '. ' + t).join(' '),
+    c.lv === 3 ? 'At the ★★★ level one dish is sold out at first (usually the Spicy Seafood Pasta), and the staff says so when it is ordered.' : '',
+  ].filter(Boolean);
+}
+function pairPrompt(said) {
+  const lv = LEVELS[settings.level];
+  const lines = [];
+  let size = 0;
+  for (let i = said.length - 1; i >= 0; i--) { // a very long talk keeps its end
+    const line = '[' + mmss(said[i].t) + '] ' + said[i].who + ': ' + said[i].text;
+    if (size + line.length > 6000) break;
+    lines.unshift(line);
+    size += line.length + 1;
+  }
+  const cut = lines.length < said.length;
+  return [
+    'You are a kind and encouraging English speaking coach for Japanese high school students (' + lv.desc + ').',
+    'Two students, A and B, just practiced a conversation together on one device. Their lines come from speech recognition, so ignore punctuation, capitalization and obvious recognition slips (a word that sounds like the right word). The point where the speaker changes may also be a few words off.',
+    '',
+    'Scene: ' + pair.scene.context,
+    "A's role: " + pair.roles.A,
+    "B's role: " + pair.roles.B,
+    ...pairMissionLines(),
+    '',
+    'Conversation' + (cut ? ' (only the last part; the beginning was cut)' : '') + ', with the time each line started:',
+    lines.join('\n'),
+    '',
+    'Reply with only this JSON (write every explanation in Japanese that high school students can read easily):',
+    '{"summary_ja": "2-3 sentences of overall feedback for the pair", "task": {"result": "good" or "partial" or "miss", "note_ja": "1-2 sentences on whether the mission was completed and what was missing"}, "A": {"good_ja": ["something A did well"], "fixes": [{"said": "A\'s original line", "better": "a natural version that keeps A\'s meaning", "why_ja": "short reason"}], "next_ja": "one concrete thing for A to try next time"}, "B": {"good_ja": [], "fixes": [], "next_ja": "the same for B"}, "flow_ja": "1-2 sentences about how well the two kept the conversation going: answering each other, asking back, reacting, confirming", "phrases": [{"en": "a useful phrase for this scene", "ja": "meaning"}]}',
+    'Rules: set "task" to null when no mission was given. Give at most 2 items in each good_ja and at most 3 fixes for each student (real English problems only; none if there are none). Give exactly 3 phrases. Base everything only on what was actually said. If one student said very little, say so kindly in their next_ja and suggest an easy line they could say.',
+  ].join('\n');
+}
+
+async function pairFeedback() {
+  const said = pairSaid();
+  const box = $('#pairReview');
+  if (pair.ctl) pair.ctl.abort();
+  const ctl = new AbortController();
+  pair.ctl = ctl;
+  updatePairAvailability();
+  box.hidden = false;
+  box.innerHTML = '<p class="fine">2人の会話をふりかえっています…(30秒ほどかかることがあります)</p>';
+  try {
+    const out = await aiJSON(pairPrompt(said), { tier: 'default', signal: ctl.signal });
+    if (pair.ctl !== ctl) return;
+    renderPairReview(out || {});
+  } catch (e) {
+    if (pair.ctl !== ctl || (e && e.code === 'cancelled')) return;
+    handleAIError(e);
+    box.innerHTML = '<p>' + esc(errText(e)) + '</p>';
+  } finally {
+    if (pair.ctl === ctl) { pair.ctl = null; updatePairAvailability(); }
+  }
+}
+$('#pairFbBtn').addEventListener('click', pairFeedback);
+
+const PAIR_TASK = { good: ['good', '達成'], partial: ['warn', 'あと少し'], miss: ['miss', '未達成'] };
+function renderPairReview(out) {
+  const box = $('#pairReview');
+  const phrases = Array.isArray(out.phrases) ? out.phrases.filter((p) => p && p.en).slice(0, 5) : [];
+  const person = (w) => {
+    const p = out[w] && typeof out[w] === 'object' ? out[w] : {};
+    const good = Array.isArray(p.good_ja) ? p.good_ja.filter(Boolean).slice(0, 3) : [];
+    const fixes = Array.isArray(p.fixes) ? p.fixes.filter((f) => f && f.better).slice(0, 4) : [];
+    return '<div class="pair-person"><h4>' + w + ' · ' + esc(pair.roles[w]) + '</h4>' +
+      (good.length ? '<div><h5>よかったところ</h5><ul>' + good.map((g) => '<li>' + esc(g) + '</li>').join('') + '</ul></div>' : '') +
+      '<div><h5>言い直すともっと自然になる文</h5>' + (fixes.length
+        ? fixes.map((f) => '<div class="fix"><span class="said">' + esc(f.said) + '</span><span class="better">' + esc(f.better) + '</span><span class="fb-note">' + esc(f.why_ja || '') + '</span></div>').join('')
+        : '<p class="fb-note">大きな間違いはありませんでした。</p>') + '</div>' +
+      (p.next_ja ? '<p class="pair-next"><b>次にやってみよう:</b> ' + esc(p.next_ja) + '</p>' : '') +
+      '</div>';
+  };
+  const task = pair.mission && out.task && typeof out.task === 'object' ? PAIR_TASK[out.task.result] : null;
+  box.innerHTML =
+    '<span class="eyebrow">ペア練習のふりかえり · ' + esc(pair.scene.name) + (pair.card ? ' · ' + esc(cardLabel(pair.card)) : '') + ' · ' + esc(LEVELS[settings.level].ja) + '</span>' +
+    '<h3>' + esc(out.summary_ja || 'おつかれさまでした。') + '</h3>' +
+    (task ? '<div><h4>ミッション' + (pair.card ? '(' + esc(cardLabel(pair.card)) + ')' : '') + '</h4><span class="tag ' + task[0] + '">' + task[1] + '</span>' + (out.task.note_ja ? '<p class="fb-note">' + esc(out.task.note_ja) + '</p>' : '') + '</div>' : '') +
+    (out.flow_ja ? '<div><h4>会話のつながり</h4><p>' + esc(out.flow_ja) + '</p></div>' : '') +
+    person('A') + person('B') +
+    (phrases.length ? '<div><h4>この場面で使えるフレーズ</h4>' + phrases.map((p, i) =>
+      '<div class="phrase"><div><div class="en">' + esc(p.en) + '</div><div class="ja">' + esc(p.ja || '') + '</div></div><button type="button" class="mini" data-i="' + i + '">' + ICON.play + '聞く</button></div>').join('') + '</div>' : '');
+  $$('.phrase .mini', box).forEach((b) => b.addEventListener('click', () => TTS.speak(String(phrases[Number(b.dataset.i)].en))));
+  box.hidden = false;
+  box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+renderPairSetup();
 
 /* ================= records tab ================= */
 const MODE_SHORT = { 'AI会話': 'AI会話', '音読': '音読', '瞬間英作文(和→英)': '和→英', '瞬間英作文(質問)': '質問に即答', '長文音読(1文)': '長文・1文', '長文音読(段落)': '長文・段落' };
