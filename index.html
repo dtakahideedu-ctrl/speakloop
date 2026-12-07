@@ -226,6 +226,52 @@ a.mini { text-decoration: none; }
 .ai-off { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md); padding: 14px 16px; font-size: var(--fs-sm); display: grid; gap: 8px; }
 .ai-off p { margin: 0; }
 
+/* passage interview */
+.level-desc { margin: 0; flex-basis: 100%; font-size: var(--fs-sm); color: var(--ink-2); line-height: 1.6; }
+.level-desc b { color: var(--ink); }
+.iv-setup { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md); padding: 16px; display: grid; gap: 10px; min-width: 0; }
+.iv-setup textarea {
+  width: 100%; min-height: 200px; resize: vertical; padding: 12px 13px; border-radius: 10px;
+  border: 1px solid var(--line); background: var(--bg); font: 400 16px/1.65 var(--font-read); color: var(--ink);
+}
+.iv-setup-row { display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+.plan { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; font-size: var(--fs-xs); color: var(--ink-2); }
+.plan > span:first-child { font-weight: 700; letter-spacing: 0.04em; margin-right: 2px; }
+.stage-chip {
+  display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px;
+  background: var(--surface-2); font-size: var(--fs-xs); font-weight: 700; color: var(--ink-2); font-variant-numeric: tabular-nums;
+}
+.stage-chip[data-state="now"] { background: var(--accent-soft); color: var(--accent); }
+.stage-chip[data-state="done"] { background: var(--good-soft); color: var(--good); }
+.plan .arrow { color: var(--ink-2); }
+.passage-box { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md); padding: 10px 14px; min-width: 0; }
+.passage-box summary { cursor: pointer; font-weight: 700; font-size: var(--fs-sm); color: var(--ink-2); }
+.passage-box[open] summary { margin-bottom: 8px; }
+.passage-text { margin: 0 0 10px; font: 400 16px/1.7 var(--font-read); white-space: pre-wrap; max-height: 42vh; overflow-y: auto; overflow-wrap: anywhere; }
+.msg .q-tag { justify-self: start; font-size: 11px; font-weight: 700; letter-spacing: 0.04em; color: var(--accent); background: var(--accent-soft); padding: 1px 8px; border-radius: 6px; }
+.msg.note { align-self: center; max-width: 100%; background: var(--accent-soft); border-radius: 12px; font-size: var(--fs-sm); }
+.fb-part { display: grid; gap: 4px; }
+.fb-part + .fb-part { margin-top: 6px; }
+.hint-look { margin: 0; font-size: var(--fs-sm); color: var(--ink); }
+.u-row { display: grid; grid-template-columns: 7em auto 1fr; gap: 10px; align-items: baseline; padding: 8px 0; border-top: 1px solid var(--line); }
+.u-row:first-of-type { border-top: 0; padding-top: 0; }
+.u-row .u-area { font-size: var(--fs-sm); font-weight: 700; }
+.u-row .u-comment { font-size: var(--fs-sm); min-width: 0; }
+
+.review { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md); padding: 18px; display: grid; gap: 14px; }
+.review h3 { margin: 0; font: 700 var(--fs-lg)/1.3 var(--font-body); text-wrap: balance; }
+.review h4 { margin: 0 0 6px; font-size: var(--fs-sm); color: var(--ink-2); letter-spacing: 0.04em; }
+.review p { margin: 0; }
+.review ul { margin: 0; padding-left: 1.2em; display: grid; gap: 4px; }
+.fix { display: grid; gap: 2px; padding: 10px 0; border-top: 1px solid var(--line); }
+.fix:first-of-type { border-top: 0; padding-top: 0; }
+.fix .said { font: 400 15px/1.45 var(--font-read); color: var(--ink-2); text-decoration: line-through; text-decoration-color: var(--miss); overflow-wrap: anywhere; }
+.fix .better { font: 600 16px/1.45 var(--font-read); overflow-wrap: anywhere; }
+.phrase { display: flex; justify-content: space-between; gap: 10px; align-items: center; padding: 6px 0; }
+.phrase div { min-width: 0; }
+.phrase .en { font: 600 16px/1.4 var(--font-read); overflow-wrap: anywhere; }
+.phrase .ja { font-size: var(--fs-sm); color: var(--ink-2); }
+
 .review { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md); padding: 18px; display: grid; gap: 14px; }
 .review h3 { margin: 0; font: 700 var(--fs-lg)/1.3 var(--font-body); text-wrap: balance; }
 .review h4 { margin: 0 0 6px; font-size: var(--fs-sm); color: var(--ink-2); letter-spacing: 0.04em; }
@@ -530,6 +576,8 @@ body.gated .toolbar, body.gated .panel, body.gated .foot { display: none !import
   .tabs button { font-size: 13px; padding: 10px 4px; }
   .rows > div { grid-template-columns: 1fr; gap: 2px; }
   .msg { max-width: 94%; }
+  .u-row { grid-template-columns: auto 1fr; }
+  .u-row .u-comment { grid-column: 1 / -1; }
   .tile-num { font-size: 26px; }
   .tile { padding: 12px; }
   .avg { padding: 12px; }
@@ -662,6 +710,7 @@ body.gated .toolbar, body.gated .panel, body.gated .foot { display: none !import
         <button type="button" data-level="advanced" aria-pressed="false">上級</button>
       </div>
     </div>
+    <p class="level-desc" id="levelDesc" hidden></p>
   </div>
 
   <!-- ===== 課題(生徒) ===== -->
@@ -678,6 +727,25 @@ body.gated .toolbar, body.gated .panel, body.gated .foot { display: none !import
   <section class="panel" id="tab-talk" role="tabpanel" aria-labelledby="tabbtn-talk">
     <div class="chips" id="scenarioChips" role="group" aria-label="シーン"></div>
     <p class="scenario-desc" id="scenarioDesc"></p>
+    <div class="plan" id="ivPlan" hidden></div>
+    <div class="iv-setup" id="ivSetup" hidden>
+      <div class="my-row">
+        <label for="ivPick" class="fine">課題・ライブラリから選ぶ</label>
+        <select id="ivPick" class="my-sel"></select>
+      </div>
+      <label for="ivText" class="eyebrow">本文(英文)</label>
+      <textarea id="ivText" placeholder="教科書の本文や、読んだ英文をここに貼り付けてください。段落の区切りは空行のままで大丈夫です。" spellcheck="false"></textarea>
+      <div class="iv-setup-row">
+        <span class="fine" id="ivCount">0 語</span>
+        <button type="button" class="btn primary" id="ivStart">インタビューを始める</button>
+      </div>
+      <p class="status-line bad" id="ivSetupNote" hidden></p>
+    </div>
+    <details class="passage-box" id="ivPassage" hidden>
+      <summary>本文を見る</summary>
+      <p class="passage-text" id="ivPassageText"></p>
+      <div class="actions"><button type="button" class="mini" id="ivEdit">本文を変える</button></div>
+    </details>
     <div class="chat" id="chat" aria-live="polite"></div>
     <div class="hints" id="hintsBox" hidden></div>
     <div class="ai-off" id="talkAiOff" hidden>
@@ -685,7 +753,7 @@ body.gated .toolbar, body.gated .panel, body.gated .foot { display: none !import
       <div><button type="button" class="mini" id="talkAiOffOpen">設定を開く</button></div>
     </div>
     <div id="talkAnswer"></div>
-    <div class="actions">
+    <div class="actions" id="talkActions">
       <button type="button" class="btn" id="hintBtn" aria-expanded="false" aria-controls="hintsBox">返し方のヒント</button>
       <button type="button" class="btn" id="talkRestart">最初からやり直す</button>
       <button type="button" class="btn primary" id="reviewBtn">終了してふりかえり</button>
@@ -1081,6 +1149,9 @@ const LEVELS = {
 };
 
 const SCENARIOS = [
+  { id: 'passage', name: '本文インタビュー', who: 'INTERVIEWER', passage: true,
+    desc: '読んだ英文(本文)について、AIが英語でインタビューします。本文を選ぶか貼り付けて、上でレベルを選んでから始めましょう。',
+    role: 'an English teacher interviewing the learner about a passage they have read.' },
   { id: 'cafe', name: 'カフェで注文', desc: 'AIは店員、あなたはお客さんです。飲み物や食べ物を注文してみましょう。', who: 'BARISTA',
     role: 'a friendly barista at a coffee shop. The learner is a customer ordering drinks and food.',
     opener: 'Hi there! What can I get for you today?', openerJa: 'いらっしゃいませ!ご注文は何になさいますか?',
@@ -1102,6 +1173,49 @@ const SCENARIOS = [
     opener: "Hey! What's something interesting that's happened to you recently?", openerJa: '最近、何か面白いことはあった?',
     hints: ['Actually, I started a new hobby last month.', 'Not much, but I watched a great movie.'] },
 ];
+
+/* passage interview: each level is a fixed plan of question types */
+const IV_STAGES = {
+  info: {
+    ja: '情報の確認', area: '情報の理解', code: 'DETAIL',
+    ask: 'DETAIL question: about one specific piece of information stated in the passage (who, what, when, where, how many, what happened, or why when the passage states the reason). The passage must answer it clearly.',
+    judge: 'For a DETAIL question: "good" = matches what the passage says (the wording may differ), "partial" = partly right or missing a key detail, "miss" = different from the passage, off the point, or no real answer.',
+    labels: { good: '本文と一致', partial: '一部正解', miss: '本文と違う' },
+  },
+  gist: {
+    ja: '概要・要点', area: '概要・要点', code: 'MAIN POINT',
+    ask: "MAIN POINT question: about the overview or key points, not a single detail: the main idea of the whole passage, the key point of one paragraph, how things changed, cause and effect, or the writer's main message. Ask the learner to put it in their own words.",
+    judge: 'For a MAIN POINT question: "good" = captures the main point(s), "partial" = gives only a small detail or only part of the main point, "miss" = misses the main point.',
+    labels: { good: '要点をとらえている', partial: '要点の一部', miss: '要点がずれている' },
+  },
+  opinion: {
+    ja: '意見', area: '自分の意見', code: 'OPINION',
+    ask: "OPINION question: asks for the learner's own opinion about the topic or message of the passage, with a reason (for example \"Do you agree with ...? Why?\", \"What would you do if ...?\", \"Which is more important, ... or ...? Why?\"). For later OPINION questions, go deeper: ask about their own experience, or present a different view and ask how they would answer it.",
+    judge: 'For an OPINION question there is no correct opinion, so never judge the opinion itself: "good" = a clear opinion with at least one reason or example related to the topic, "partial" = an opinion without a reason or with a very vague one, "miss" = no opinion or off the topic.',
+    labels: { good: '意見と理由が言えた', partial: '理由を足そう', miss: '意見がはっきりしない' },
+  },
+};
+const IV_LEVELS = {
+  beginner: {
+    plan: ['info', 'info', 'info', 'info', 'info'],
+    desc: '<b>初級</b>:本文に書かれた情報(だれが・何を・いつ・どこで・どうした)を正しく理解しているかを確認します。',
+    goal: 'Goal: check whether the learner correctly understood the information written in the passage.',
+    lang: 'Language: use simple words and short questions (about 6-12 words). Reuse words from the passage so the learner can find the answer.',
+  },
+  intermediate: {
+    plan: ['info', 'info', 'gist', 'gist', 'gist'],
+    desc: '<b>中級</b>:本文の情報の理解を確かめつつ、全体の概要や段落の要点をとらえているかを確認します。',
+    goal: 'Goal: check the learner\'s understanding of the information in the passage, and whether they can grasp and explain the overview and main points.',
+    lang: 'Language: use clear, natural English at about CEFR B1 level.',
+  },
+  advanced: {
+    plan: ['info', 'info', 'gist', 'gist', 'opinion', 'opinion', 'opinion'],
+    desc: '<b>上級</b>:情報・概要・要点の理解に加えて、本文のテーマについて自分の意見を理由とともに話してもらいます。',
+    goal: 'Goal: check understanding of the information, overview and main points, and then get the learner to state and support their own opinion about the topic of the passage.',
+    lang: 'Language: use natural English at about CEFR B2 level, and push the learner to explain and support their ideas.',
+  },
+};
+const IV_MIN_WORDS = 30, IV_MAX_WORDS = 1000, IV_MAX_CHARS = 7000; // GAS accepts prompts up to 20,000 characters
 
 const SHADOW = {
   beginner: [
@@ -1825,12 +1939,21 @@ $('#gasClear').addEventListener('click', () => {
 /* ================= level ================= */
 function renderLevel() {
   $$('#levelSeg button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.level === settings.level)));
+  renderLevelDesc();
+}
+// In the passage interview the level sets what is asked (information / main points / opinion), so say so under the switch
+function renderLevelDesc() {
+  const el = $('#levelDesc');
+  const on = currentTab === 'talk' && talk.scenario.passage;
+  el.hidden = !on;
+  if (on) el.innerHTML = IV_LEVELS[settings.level].desc;
 }
 $$('#levelSeg button').forEach((b) => b.addEventListener('click', () => {
   if (settings.level === b.dataset.level) return;
   settings.level = b.dataset.level; saveSettings(); renderLevel();
   shadow.idx = 0; if (shadow.src === 'set') renderShadow();
   quick.idx = 0; resetQuick();
+  onInterviewLevelChange();
 }));
 
 /* ================= tabs ================= */
@@ -1851,6 +1974,8 @@ function showTab(name, fromHash) {
     $('#tabbtn-' + t).setAttribute('aria-selected', String(t === name));
   });
   store.set(ukey('tab'), name);
+  renderLevelDesc();
+  if (name === 'talk') loadIvLibrary();
   if (name === 'log') loadStats();
   if (name === 'passage' && aiUsable() && !my.loaded) loadMySets();
   if (name === 'assign') loadAssignments(true);
@@ -1861,11 +1986,17 @@ $$('.tabs button').forEach((b) => b.addEventListener('click', () => showTab(b.da
 window.addEventListener('hashchange', () => showTab(location.hash.slice(1), true));
 
 /* ================= mode 1: AI conversation ================= */
-const talk = { scenario: SCENARIOS[0], turns: [], hints: [], busy: false, ctl: null };
+const talk = {
+  scenario: SCENARIOS[0], turns: [], hints: [], look: '', busy: false, ctl: null,
+  // passage interview: plan = question types in order, pos = index of the question being answered
+  iv: { started: false, text: '', title: '', level: 'beginner', plan: [], pos: 0, followed: false, done: false },
+};
 const chat = $('#chat');
+const TALK_IDLE = 'マイクを押して英語で返事をしましょう。話し終えて4秒ほどたつと自動で送ります(すぐ送るときは、もう一度押します)。';
+const IV_IDLE = 'AIの質問を聞いたら、マイクを押して英語で答えましょう。話し終えて4秒ほどたつと自動で送ります(すぐ送るときは、もう一度押します)。';
 const talkBar = AnswerBar($('#talkAnswer'), {
   id: 'talk', continuous: true, silenceMs: 4000, noSpeechMs: 15000,
-  idleText: 'マイクを押して英語で返事をしましょう。話し終えて4秒ほどたつと自動で送ります(すぐ送るときは、もう一度押します)。',
+  idleText: TALK_IDLE,
   onSubmit: (text, meta) => onTalkSubmit(text, meta),
 });
 
@@ -1877,16 +2008,19 @@ $('#scenarioChips').addEventListener('click', (e) => {
   const b = e.target.closest('.chip');
   if (!b) return;
   const s = SCENARIOS.find((x) => x.id === b.dataset.id);
-  if (s) startTalk(s, true);
+  if (!s) return;
+  startTalk(s, true);
+  if (s.passage) loadIvLibrary();
 });
 
 function scrollChat() { chat.scrollTop = chat.scrollHeight; }
 
-function addAI({ text, ja, hints }) {
+function addAI({ text, ja, hints, look, qTag }) {
   const el = document.createElement('div');
   el.className = 'msg ai';
   el.innerHTML =
     '<div class="who">' + esc(talk.scenario.who) + ' · AI</div>' +
+    (qTag ? '<span class="q-tag">' + esc(qTag) + '</span>' : '') +
     '<p class="en">' + esc(text) + '</p>' +
     (ja ? '<p class="ja" hidden>' + esc(ja) + '</p>' : '') +
     '<div class="msg-tools"><button type="button" class="mini" data-act="play">' + ICON.play + '聞く</button>' +
@@ -1899,6 +2033,7 @@ function addAI({ text, ja, hints }) {
   chat.append(el);
   talk.turns.push({ role: 'ai', text });
   talk.hints = hints || [];
+  talk.look = look || '';
   renderHints(false);
   scrollChat();
 }
@@ -1924,6 +2059,14 @@ function addSystem(text, retry) {
   scrollChat();
 }
 
+function addNote(text) {
+  const el = document.createElement('div');
+  el.className = 'msg note';
+  el.textContent = text;
+  chat.append(el);
+  scrollChat();
+}
+
 function addTyping() {
   const el = document.createElement('div');
   el.className = 'msg ai typing';
@@ -1934,48 +2077,218 @@ function addTyping() {
   return el;
 }
 
-function renderFeedback(meEl, fb) {
-  if (!fb || typeof fb !== 'object') return;
+const checkResult = (check) => (check && ['good', 'partial', 'miss'].includes(check.result) ? check.result : 'partial');
+
+// fb = English feedback; check + stage = content check against the passage (interview only)
+function renderFeedback(meEl, fb, check, stage) {
+  if (!meEl) return;
   const box = meEl.querySelector('.fb');
-  const better = String(fb.better || '').trim();
-  const note = String(fb.note_ja || '').trim();
-  if (fb.ok === true || !better) {
-    box.innerHTML = '<span class="tag good">GOOD</span>' + (note ? '<p class="fb-note">' + esc(note) + '</p>' : '');
-  } else {
-    box.innerHTML = '<span class="tag warn">より自然な言い方</span><p class="better">' + esc(better) + '</p>' +
-      (note ? '<p class="fb-note">' + esc(note) + '</p>' : '') +
-      '<div class="msg-tools"><button type="button" class="mini">' + ICON.play + '聞く</button></div>';
-    box.querySelector('button').addEventListener('click', () => TTS.speak(better));
+  const parts = [];
+  let better = '';
+  const withCheck = !!(check && typeof check === 'object' && IV_STAGES[stage]);
+  if (withCheck) {
+    const r = checkResult(check);
+    const cls = r === 'good' ? 'good' : r === 'partial' ? 'warn' : 'miss';
+    const note = String(check.note_ja || '').trim();
+    parts.push('<div class="fb-part"><span class="tag ' + cls + '">内容: ' + IV_STAGES[stage].labels[r] + '</span>' +
+      (note ? '<p class="fb-note">' + esc(note) + '</p>' : '') + '</div>');
   }
+  if (fb && typeof fb === 'object') {
+    better = String(fb.better || '').trim();
+    const note = String(fb.note_ja || '').trim();
+    if (fb.ok === true || !better) {
+      better = '';
+      parts.push('<div class="fb-part"><span class="tag good">' + (withCheck ? '英語: GOOD' : 'GOOD') + '</span>' + (note ? '<p class="fb-note">' + esc(note) + '</p>' : '') + '</div>');
+    } else {
+      parts.push('<div class="fb-part"><span class="tag warn">' + (withCheck ? '英語: より自然な言い方' : 'より自然な言い方') + '</span><p class="better">' + esc(better) + '</p>' +
+        (note ? '<p class="fb-note">' + esc(note) + '</p>' : '') +
+        '<div class="msg-tools"><button type="button" class="mini" data-act="better">' + ICON.play + '聞く</button></div></div>');
+    }
+  }
+  if (!parts.length) return;
+  box.innerHTML = parts.join('');
+  const b = box.querySelector('[data-act="better"]');
+  if (b) b.addEventListener('click', () => TTS.speak(better));
   box.hidden = false;
+}
+
+/** One row in 練習ログ per answer, as an AI会話 record: score = the English was fine (1) or needed a fix (0). */
+function logTalkTurn(meEl, out, stage) {
+  if (!meEl || !meEl._entry || meEl._logged) return;
+  meEl._logged = true;
+  const fb = (out.feedback && typeof out.feedback === 'object') ? out.feedback : {};
+  const better = String(fb.better || '').trim();
+  const good = fb.ok === true || !better;
+  let feedback = good ? String(fb.note_ja || 'GOOD') : better;
+  if (IV_STAGES[stage] && out.check && typeof out.check === 'object') {
+    const note = String(out.check.note_ja || '').trim();
+    feedback = '内容: ' + IV_STAGES[stage].labels[checkResult(out.check)] + (note ? '(' + note + ')' : '') + ' / 英語: ' + (good ? 'GOOD' : better);
+  }
+  logPractice(Object.assign({}, meEl._entry, { score: good ? 1 : 0, max: 1, feedback }));
 }
 
 function renderHints(open) {
   const box = $('#hintsBox'), btn = $('#hintBtn');
-  btn.disabled = !talk.hints.length;
-  box.hidden = !open || !talk.hints.length;
+  const has = talk.hints.length > 0 || !!talk.look;
+  const label = talk.scenario.passage ? '答え方のヒント' : '返し方のヒント';
+  btn.disabled = !has;
+  box.hidden = !open || !has;
   btn.setAttribute('aria-expanded', String(!box.hidden));
-  btn.textContent = box.hidden ? '返し方のヒント' : 'ヒントを閉じる';
+  btn.textContent = box.hidden ? label : 'ヒントを閉じる';
   if (box.hidden) return;
-  box.innerHTML = '<span class="eyebrow">こんなふうに返せます</span>' + talk.hints.map((h, i) =>
-    '<div class="hint-item"><p>' + esc(h) + '</p><button type="button" class="mini" data-i="' + i + '">' + ICON.play + '聞く</button></div>').join('');
+  box.innerHTML = (talk.look ? '<p class="hint-look">' + esc(talk.look) + '</p>' : '') +
+    (talk.hints.length ? '<span class="eyebrow">' + (talk.scenario.passage ? 'こんな書き出しで答えられます' : 'こんなふうに返せます') + '</span>' : '') +
+    talk.hints.map((h, i) =>
+      '<div class="hint-item"><p>' + esc(h) + '</p><button type="button" class="mini" data-i="' + i + '">' + ICON.play + '聞く</button></div>').join('');
   $$('button', box).forEach((b) => b.addEventListener('click', () => TTS.speak(talk.hints[Number(b.dataset.i)])));
 }
 $('#hintBtn').addEventListener('click', () => renderHints($('#hintsBox').hidden));
 
+/* ----- passage interview ----- */
+const ivText = $('#ivText');
+ivText.value = store.get(ukey('ivText'), '');
+let ivPickedTitle = '';
+function updateIvCount() {
+  const t = ivText.value, n = wordCount(t);
+  $('#ivCount').textContent = n + ' 語' + (n > IV_MAX_WORDS || t.trim().length > IV_MAX_CHARS ? '(長すぎます)' : '');
+}
+ivText.addEventListener('input', () => {
+  updateIvCount();
+  $('#ivSetupNote').hidden = true;
+  store.set(ukey('ivText'), ivText.value);
+  if ($('#ivPick').value) { $('#ivPick').value = ''; ivPickedTitle = ''; }
+});
+$('#ivStart').addEventListener('click', () => beginInterview());
+$('#ivEdit').addEventListener('click', () => { startTalk(talk.scenario, false); loadIvLibrary(); ivText.focus(); });
+
+/** Passages already in the app (assignments, library, pasted for 長文音読) can be used as the interview text. */
+function renderIvPick() {
+  const sel = $('#ivPick');
+  const opt = (x) => '<option value="' + esc(x.id) + '">' + esc(x.title) + '(' + x.paras.length + '段落)</option>';
+  const group = (label, items) => (items.length ? '<optgroup label="' + esc(label) + '">' + items.map(opt).join('') + '</optgroup>' : '');
+  const list = pas.list || [];
+  let html = '<option value="">(選ばずに貼り付ける)</option>';
+  html += group('課題', list.filter((x) => x.source === 'assign'));
+  const setNames = [...new Set(list.filter((x) => x.source === 'sheet').map((x) => x.setName))];
+  setNames.forEach((n) => { html += group('ライブラリ: ' + n, list.filter((x) => x.source === 'sheet' && x.setName === n)); });
+  html += group('長文音読で貼り付けた英文', list.filter((x) => x.source === 'paste'));
+  html += group('サンプル', list.filter((x) => x.source === 'sample'));
+  const keep = sel.value;
+  sel.innerHTML = html;
+  sel.value = list.some((x) => x.id === keep) ? keep : '';
+}
+$('#ivPick').addEventListener('change', (e) => {
+  const P = (pas.list || []).find((x) => x.id === e.target.value);
+  if (!P) { ivPickedTitle = ''; return; }
+  ivText.value = P.paras.map((p) => p.en).join('\n\n');
+  ivPickedTitle = P.title;
+  store.set(ukey('ivText'), ivText.value);
+  $('#ivSetupNote').hidden = true;
+  updateIvCount();
+});
+function loadIvLibrary() {
+  if (talk.scenario.passage && !talk.iv.started && aiUsable() && !my.loaded && !my.loading) loadMySets();
+}
+
+function resetInterview() {
+  Object.assign(talk.iv, { started: false, plan: [], pos: 0, followed: false, done: false });
+}
+
+function renderPlan() {
+  const iv = talk.iv;
+  const plan = iv.started ? iv.plan : IV_LEVELS[settings.level].plan;
+  const groups = [];
+  plan.forEach((s, i) => {
+    const g = groups[groups.length - 1];
+    if (g && g.stage === s) g.n++; else groups.push({ stage: s, start: i, n: 1 });
+  });
+  $('#ivPlan').innerHTML = '<span>質問の流れ</span>' + groups.map((g, k) => {
+    let state = '', count = '× ' + g.n;
+    if (iv.started) {
+      const done = Math.max(0, Math.min(g.n, iv.pos - g.start));
+      state = done >= g.n ? 'done' : (iv.pos >= g.start ? 'now' : '');
+      count = done + '/' + g.n;
+    }
+    return (k ? '<span class="arrow" aria-hidden="true">→</span>' : '') +
+      '<span class="stage-chip"' + (state ? ' data-state="' + state + '"' : '') + '>' + esc(IV_STAGES[g.stage].ja) + ' ' + count + '</span>';
+  }).join('');
+}
+
+// passage scenario: setup (choose or paste the passage) → interview; other scenarios: chat only
+function renderTalkMode() {
+  const p = !!talk.scenario.passage, iv = talk.iv;
+  const setup = p && !iv.started;
+  $('#ivSetup').hidden = !setup;
+  $('#ivPlan').hidden = !p;
+  $('#ivPassage').hidden = !p || !iv.started;
+  chat.hidden = setup;
+  $('#talkAnswer').hidden = setup;
+  $('#talkActions').hidden = setup;
+  if (p) renderPlan();
+  if (setup) { renderIvPick(); updateIvCount(); }
+  renderLevelDesc();
+}
+
+function beginInterview(noteText) {
+  const text = ivText.value.trim();
+  const n = wordCount(text);
+  const note = $('#ivSetupNote');
+  if (n < IV_MIN_WORDS || n > IV_MAX_WORDS || text.length > IV_MAX_CHARS) {
+    if (talk.iv.started) startTalk(talk.scenario, false);
+    note.textContent = n < IV_MIN_WORDS
+      ? '英語の本文を ' + IV_MIN_WORDS + ' 語以上貼り付けてください。'
+      : '本文が長すぎます(約 ' + n + ' 語)。' + IV_MAX_WORDS.toLocaleString() + ' 語以内に分けて貼り付けてください。';
+    note.hidden = false;
+    return;
+  }
+  note.hidden = true;
+  if (talk.ctl) { talk.ctl.abort(); talk.ctl = null; }
+  if (reviewCtl) { reviewCtl.abort(); reviewCtl = null; }
+  TTS.stop();
+  talk.busy = false; talkBar.setBusy(false);
+  talk.turns = []; talk.hints = []; talk.look = '';
+  chat.innerHTML = '';
+  $('#review').hidden = true;
+  Object.assign(talk.iv, {
+    started: true, text, title: ivPickedTitle, level: settings.level,
+    plan: IV_LEVELS[settings.level].plan.slice(), pos: 0, followed: false, done: false,
+  });
+  $('#ivPassageText').textContent = text;
+  $('#ivPassage').open = false;
+  talkBar.reset(IV_IDLE);
+  renderTalkMode();
+  renderHints(false);
+  updateTalkAvailability();
+  if (noteText) addNote(noteText);
+  requestReply(null);
+}
+
+function onInterviewLevelChange() {
+  if (!talk.scenario.passage) return;
+  if (talk.iv.started) beginInterview('レベルを「' + LEVELS[settings.level].ja + '」に変えたので、最初からインタビューします。');
+  else renderPlan();
+}
+
 function startTalk(sc, speak) {
   if (talk.ctl) { talk.ctl.abort(); talk.ctl = null; }
   if (reviewCtl) { reviewCtl.abort(); reviewCtl = null; }
-  talk.scenario = sc; talk.turns = []; talk.busy = false;
+  talk.scenario = sc; talk.turns = []; talk.hints = []; talk.look = ''; talk.busy = false;
+  talkBar.setBusy(false);
   chat.innerHTML = '';
   $('#review').hidden = true;
+  resetInterview();
   renderScenarioChips();
-  talkBar.reset();
+  talkBar.reset(TALK_IDLE);
+  renderTalkMode();
   updateTalkAvailability();
+  if (sc.passage) { renderHints(false); return; }
   addAI({ text: sc.opener, ja: sc.openerJa, hints: sc.hints });
   if (speak) TTS.speak(sc.opener);
 }
-$('#talkRestart').addEventListener('click', () => startTalk(talk.scenario, true));
+$('#talkRestart').addEventListener('click', () => {
+  if (talk.scenario.passage && talk.iv.started) beginInterview();
+  else startTalk(talk.scenario, true);
+});
 
 function updateTalkAvailability() {
   const off = !aiUsable();
@@ -1984,8 +2297,18 @@ function updateTalkAvailability() {
   if (off) {
     $('#talkAiOffText').textContent = 'AI会話には GAS の接続が必要です。設定で GAS の URL と合言葉を入れると、AI が相手役になって返事と添削をします。音読・シャドーイングと瞬間英作文は、接続しなくても使えます。';
   }
-  talkBar.setDisabled(off);
+  const ivIdle = !!talk.scenario.passage && (!talk.iv.started || talk.iv.done);
+  talkBar.setDisabled(off || ivIdle);
   $('#reviewBtn').disabled = off;
+  $('#ivStart').disabled = off;
+}
+
+/** GAS refuses prompts over 20,000 characters, so drop the oldest turns until the prompt fits. */
+const PROMPT_LIMIT = 19000;
+function fitPrompt(build, n) {
+  let p = build(n);
+  while (p.length > PROMPT_LIMIT && n > 4) { n -= 2; p = build(n); }
+  return p;
 }
 
 function talkPrompt() {
@@ -2011,39 +2334,140 @@ function talkPrompt() {
   ].join('\n');
 }
 
+function interviewPrompt(nTurns) {
+  const iv = talk.iv, L = IV_LEVELS[iv.level], plan = iv.plan;
+  const kinds = [...new Set(plan)];
+  const lastMe = [...talk.turns].reverse().find((t) => t.role === 'me');
+  const lines = [
+    'You are an English teacher giving a Japanese learner of English a speaking interview about a passage they have read. The interview checks their reading through speaking.',
+    L.goal,
+    L.lang,
+    '',
+    'PASSAGE:',
+    '"""',
+    iv.text,
+    '"""',
+    '',
+    'Question types used in this interview:',
+    ...kinds.map((k) => '- ' + IV_STAGES[k].ask),
+    'Interview plan (one question per turn, in this order):',
+    ...plan.map((k, i) => (i + 1) + '. ' + IV_STAGES[k].code),
+    'Rules:',
+    '- Base DETAIL and MAIN POINT questions only on the passage. Cover different parts of the passage and never ask the same thing twice.',
+    '- Keep each line to 1-3 short spoken sentences, with exactly one question.',
+    '- Never give away the answer in your question or in the hints.',
+    "- The learner's lines come from speech recognition, so ignore punctuation, capitalization and recognition slips (for example a name or number that sounds right).",
+    "- If the learner answers in Japanese or says they don't know, encourage them kindly in simple English and point them to the right part of the passage.",
+    '- "hints": two short sentence starters in English that the learner could use to begin answering your new question, each ending with "...". They must not contain the answer. Use an empty list if your line asks no question.',
+    '- "look_ja": one short tip in Japanese for answering your new question without giving the answer: for DETAIL and MAIN POINT questions, where to look in the passage (例: 第2段落を読み直してみよう); for OPINION questions, how to build the answer (例: 賛成か反対かを先に言い、理由を続けよう). Empty string if your line asks no question.',
+    '',
+  ];
+  if (!lastMe) {
+    lines.push(
+      'Start the interview now: greet the learner in one short sentence and ask question 1 (' + IV_STAGES[plan[0]].code + ').',
+      'Reply with only this JSON:',
+      '{"reply": "your line in English", "reply_ja": "natural Japanese translation of your line", "hints": ["...", "..."], "look_ja": "..."}'
+    );
+    return lines.join('\n');
+  }
+  const cur = plan[iv.pos], isLast = iv.pos >= plan.length - 1;
+  const recent = talk.turns.slice(-nTurns).map((t) => (t.role === 'ai' ? 'Interviewer: ' : 'Learner: ') + t.text).join('\n');
+  const moveOn = isLast
+    ? 'MOVE ON: react briefly and kindly (if the answer was partial or wrong, say in one short sentence what the passage says, or what was missing), then end the interview with a short thank-you. Do not ask another question.'
+    : 'MOVE ON: react briefly in one short sentence (if the answer was partial or wrong, say briefly what the passage says), then ask question ' + (iv.pos + 2) + ' (' + IV_STAGES[plan[iv.pos + 1]].code + ').';
+  lines.push(
+    'Conversation so far:',
+    recent,
+    '',
+    "The learner's last line answers question " + (iv.pos + 1) + ' of ' + plan.length + ' (' + IV_STAGES[cur].code + ')' + (iv.followed ? ', after your follow-up question' : '') + ': ' + JSON.stringify(lastMe.text),
+    'Step 1. Check the content of that answer against the passage. ' + IV_STAGES[cur].judge,
+    'Step 2. Check the English of that line for grammar mistakes or unnatural wording.',
+    'Step 3. Choose your next line:'
+  );
+  if (iv.followed) {
+    lines.push('- You already asked a follow-up on this question, so you must ' + moveOn + ' Set "followup" to false.');
+  } else {
+    lines.push(
+      '- FOLLOW UP: only if the content result is "partial" or "miss", ask ONE short follow-up about the same point that helps the learner find or improve the answer (point to the right part of the passage, or ask "Why do you think so?" or "Can you give an example?"). Do not give the answer. Set "followup" to true.',
+      '- Otherwise ' + moveOn + ' Set "followup" to false.'
+    );
+  }
+  lines.push(
+    'In check.note_ja: if you follow up, do not reveal the answer; say what is missing or where to look. If you move on after a partial or wrong answer, briefly give the correct point from the passage.',
+    'Reply with only this JSON:',
+    '{"check": {"result": "good" or "partial" or "miss", "note_ja": "1-2 short sentences in Japanese about the content of the answer, mentioning where in the passage (例: 第2段落) when useful"}, "feedback": {"ok": true or false, "better": "a corrected, more natural version of the learner\'s last line that keeps their meaning (empty string if ok is true)", "note_ja": "one short sentence in Japanese explaining the English fix, or a short compliment if ok"}, "followup": true or false, "reply": "your next line in English", "reply_ja": "natural Japanese translation of your line", "hints": ["...", "..."], "look_ja": "..."}'
+  );
+  return lines.join('\n');
+}
+
+function ivItemLabel(stage) {
+  const iv = talk.iv;
+  return '本文インタビュー(' + LEVELS[iv.level].ja + ')' + (iv.title ? ' ' + iv.title : '') + ' Q' + (iv.pos + 1) + ' ' + IV_STAGES[stage].ja;
+}
+
 function onTalkSubmit(text, meta) {
   if (talk.busy) return;
+  const passage = !!talk.scenario.passage;
+  if (passage && (!talk.iv.started || talk.iv.done)) return;
   $('#review').hidden = true;
   const el = addMe(text, meta);
-  el._entry = { mode: 'talk', item: talk.scenario.name, text, input: meta.typed ? 'keyboard' : 'voice', wpm: wpmOf(text, meta.speechMs) };
-  talk.turns.push({ role: 'me', text });
+  const turn = { role: 'me', text };
+  if (passage) turn.stage = talk.iv.plan[talk.iv.pos];
+  el._entry = { mode: 'talk', item: passage ? ivItemLabel(turn.stage) : talk.scenario.name, text, input: meta.typed ? 'keyboard' : 'voice', wpm: wpmOf(text, meta.speechMs) };
+  talk.turns.push(turn);
   renderHints(false);
   requestReply(el);
 }
 
+// meEl = the learner's message to give feedback on; null asks the interview's first question
 async function requestReply(meEl) {
+  const passage = !!talk.scenario.passage;
   talk.busy = true; talkBar.setBusy(true);
   const typing = addTyping();
   const ctl = new AbortController();
   talk.ctl = ctl;
   try {
-    const out = await aiJSON(talkPrompt(), { tier: 'quick', signal: ctl.signal });
+    const prompt = passage ? fitPrompt(interviewPrompt, 16) : talkPrompt();
+    const out = await aiJSON(prompt, { tier: 'quick', signal: ctl.signal });
     if (talk.ctl !== ctl) return;
     typing.remove();
     const reply = String((out && out.reply) || '').trim();
     if (!reply) throw { code: 'invalid_json' };
-    renderFeedback(meEl, out.feedback);
-    if (meEl._entry && !meEl._logged) {
-      meEl._logged = true;
-      const fb = (out.feedback && typeof out.feedback === 'object') ? out.feedback : {};
-      const better = String(fb.better || '').trim();
-      const good = fb.ok === true || !better;
-      logPractice(Object.assign({}, meEl._entry, { score: good ? 1 : 0, max: 1, feedback: good ? String(fb.note_ja || 'GOOD') : better }));
-    }
     const hints = Array.isArray(out.hints) ? out.hints.filter(Boolean).slice(0, 3).map(String) : [];
-    addAI({ text: reply, ja: String(out.reply_ja || ''), hints });
+    if (!passage) {
+      renderFeedback(meEl, out.feedback);
+      logTalkTurn(meEl, out);
+      addAI({ text: reply, ja: String(out.reply_ja || ''), hints });
+      TTS.speak(reply);
+      talkBar.setLive('マイクを押して返事をしましょう。', 'idle');
+      return;
+    }
+    const iv = talk.iv;
+    let qTag = '';
+    if (meEl) {
+      const stage = iv.plan[iv.pos];
+      renderFeedback(meEl, out.feedback, out.check, stage);
+      logTalkTurn(meEl, out, stage);
+      if (out.followup === true && !iv.followed) {
+        iv.followed = true;
+        qTag = 'Q' + (iv.pos + 1) + ' / ' + iv.plan.length + ' · ' + IV_STAGES[stage].ja + ' · 追加の質問';
+      } else if (iv.pos >= iv.plan.length - 1) {
+        iv.pos = iv.plan.length; iv.done = true;
+      } else {
+        iv.pos++; iv.followed = false;
+      }
+    }
+    if (!iv.done && !qTag) qTag = 'Q' + (iv.pos + 1) + ' / ' + iv.plan.length + ' · ' + IV_STAGES[iv.plan[iv.pos]].ja;
+    addAI({ text: reply, ja: String(out.reply_ja || ''), hints: iv.done ? [] : hints, look: iv.done ? '' : String(out.look_ja || '').trim(), qTag });
+    renderPlan();
     TTS.speak(reply);
-    talkBar.setLive('マイクを押して返事をしましょう。', 'idle');
+    if (iv.done) {
+      addNote('インタビューはここまでです。「終了してふりかえり」を押すと、本文の理解度と英語のふりかえりが見られます。');
+      updateTalkAvailability();
+      talkBar.setLive('インタビューは終わりました。もう一度やるときは「最初からやり直す」を押します。', 'idle');
+    } else {
+      talkBar.setLive('マイクを押して英語で答えましょう。', 'idle');
+    }
   } catch (e) {
     typing.remove();
     if (talk.ctl !== ctl || (e && e.code === 'cancelled')) return;
@@ -2056,32 +2480,66 @@ async function requestReply(meEl) {
 
 let reviewCtl = null;
 $('#reviewBtn').addEventListener('click', reviewTalk);
+
+function interviewReviewPrompt(nTurns) {
+  const iv = talk.iv, L = IV_LEVELS[iv.level];
+  const asked = [...new Set(talk.turns.filter((t) => t.role === 'me' && IV_STAGES[t.stage]).map((t) => t.stage))];
+  const transcript = talk.turns.slice(-nTurns).map((t) => (t.role === 'ai'
+    ? 'Interviewer: '
+    : 'Learner [' + (IV_STAGES[t.stage] ? IV_STAGES[t.stage].code : 'ANSWER') + ']: ') + t.text).join('\n');
+  return [
+    'You are an encouraging English teacher. A Japanese learner of English just did a speaking interview about the passage below.',
+    L.goal,
+    "The learner's lines come from speech recognition, so ignore punctuation, capitalization and obvious recognition slips.",
+    '',
+    'PASSAGE:',
+    '"""',
+    iv.text,
+    '"""',
+    '',
+    'Interview (each learner answer is labeled with the type of question it answers):',
+    transcript,
+    '',
+    'Reply with only this JSON (write every explanation in Japanese):',
+    '{"summary_ja": "2-3 sentences of overall feedback", "understanding": [{"area": "one of: ' + asked.join(', ') + '", "rating": 3 or 2 or 1, "comment_ja": "1-2 sentences on what the learner understood or expressed well and what was missing, referring to the passage"}], "good_ja": ["something the learner did well"], "fixes": [{"said": "the learner\'s original line", "better": "a natural version", "why_ja": "short reason"}], "phrases": [{"en": "a useful phrase", "ja": "meaning"}]}',
+    'In "understanding", give exactly one item for each of these areas, in this order: ' + asked.join(', ') + '. info = understanding of the information in the passage (DETAIL answers), gist = grasp of the overview and main points (MAIN POINT answers), opinion = stating and supporting their own opinion (OPINION answers; never judge the opinion itself). rating: 3 = well done, 2 = mostly, 1 = needs work.',
+    'Give at most 2 items in good_ja, at most 4 fixes (English problems only, none if there are none), and exactly 3 phrases: expressions useful for answering this kind of interview (for example for explaining main points or giving opinions) or key expressions from the passage.',
+  ].join('\n');
+}
+
 async function reviewTalk() {
   const box = $('#review');
   box.hidden = false;
+  const passage = !!talk.scenario.passage;
   const mine = talk.turns.filter((t) => t.role === 'me');
   if (mine.length < 2) {
-    box.innerHTML = '<p>2回以上話すと、会話全体のふりかえりができます。まずは返事をしてみましょう。</p>';
+    box.innerHTML = passage
+      ? '<p>2問以上答えると、本文の理解度と英語のふりかえりができます。まずは質問に答えてみましょう。</p>'
+      : '<p>2回以上話すと、会話全体のふりかえりができます。まずは返事をしてみましょう。</p>';
     return;
   }
   if (reviewCtl) reviewCtl.abort();
   const ctl = new AbortController(); reviewCtl = ctl;
   talkBar.abort(); TTS.stop();
-  box.innerHTML = '<p class="fine">会話全体をふりかえっています…(30秒ほどかかることがあります)</p>';
+  box.innerHTML = '<p class="fine">' + (passage ? 'インタビュー全体' : '会話全体') + 'をふりかえっています…(30秒ほどかかることがあります)</p>';
   $('#reviewBtn').disabled = true;
-  const lv = LEVELS[settings.level];
-  const transcript = talk.turns.slice(-30).map((t) => (t.role === 'ai' ? 'Partner: ' : 'Learner: ') + t.text).join('\n');
-  const prompt = [
-    'You are an encouraging English speaking coach. Review this speaking practice by a Japanese learner (' + lv.desc + ').',
-    "The learner's lines come from speech recognition, so ignore punctuation, capitalization and obvious recognition slips.",
-    'Scenario: ' + talk.scenario.role,
-    '',
-    transcript,
-    '',
-    'Reply with only this JSON (write every explanation in Japanese):',
-    '{"summary_ja": "2-3 sentences of overall feedback", "good_ja": ["something the learner did well"], "fixes": [{"said": "the learner\'s original line", "better": "a natural version", "why_ja": "short reason"}], "phrases": [{"en": "a useful phrase for this scenario", "ja": "meaning"}]}',
-    'Give at most 2 items in good_ja, at most 4 fixes (only real problems, none if there are none), and exactly 3 phrases.',
-  ].join('\n');
+  let prompt;
+  if (passage) prompt = fitPrompt(interviewReviewPrompt, 32);
+  else {
+    const lv = LEVELS[settings.level];
+    const transcript = talk.turns.slice(-30).map((t) => (t.role === 'ai' ? 'Partner: ' : 'Learner: ') + t.text).join('\n');
+    prompt = [
+      'You are an encouraging English speaking coach. Review this speaking practice by a Japanese learner (' + lv.desc + ').',
+      "The learner's lines come from speech recognition, so ignore punctuation, capitalization and obvious recognition slips.",
+      'Scenario: ' + talk.scenario.role,
+      '',
+      transcript,
+      '',
+      'Reply with only this JSON (write every explanation in Japanese):',
+      '{"summary_ja": "2-3 sentences of overall feedback", "good_ja": ["something the learner did well"], "fixes": [{"said": "the learner\'s original line", "better": "a natural version", "why_ja": "short reason"}], "phrases": [{"en": "a useful phrase for this scenario", "ja": "meaning"}]}',
+      'Give at most 2 items in good_ja, at most 4 fixes (only real problems, none if there are none), and exactly 3 phrases.',
+    ].join('\n');
+  }
   try {
     const out = await aiJSON(prompt, { tier: 'default', signal: ctl.signal });
     if (reviewCtl !== ctl) return;
@@ -2095,19 +2553,28 @@ async function reviewTalk() {
     $('#reviewBtn').disabled = !aiUsable();
   }
 }
+
+const RATING = { 3: ['◎', '十分', 'good'], 2: ['○', 'おおむね', 'warn'], 1: ['△', 'もう少し', 'miss'] };
 function renderReview(out) {
   const box = $('#review');
+  const passage = !!talk.scenario.passage;
   const good = Array.isArray(out.good_ja) ? out.good_ja : [];
   const fixes = Array.isArray(out.fixes) ? out.fixes.filter((f) => f && f.better) : [];
   const phrases = Array.isArray(out.phrases) ? out.phrases.filter((p) => p && p.en) : [];
+  const und = passage && Array.isArray(out.understanding) ? out.understanding.filter((u) => u && IV_STAGES[u.area]) : [];
+  const levelJa = LEVELS[passage ? talk.iv.level : settings.level].ja;
   box.innerHTML =
-    '<span class="eyebrow">ふりかえり · ' + esc(talk.scenario.name) + ' · ' + esc(LEVELS[settings.level].ja) + '</span>' +
+    '<span class="eyebrow">ふりかえり · ' + esc(talk.scenario.name) + ' · ' + esc(levelJa) + (passage && talk.iv.title ? ' · ' + esc(talk.iv.title) : '') + '</span>' +
     '<h3>' + esc(out.summary_ja || 'おつかれさまでした。') + '</h3>' +
+    (und.length ? '<div><h4>本文の理解度</h4>' + und.map((u) => {
+      const r = RATING[Math.round(Number(u.rating))] || RATING[2];
+      return '<div class="u-row"><span class="u-area">' + esc(IV_STAGES[u.area].area) + '</span><span class="tag ' + r[2] + '">' + r[0] + ' ' + r[1] + '</span><span class="u-comment">' + esc(u.comment_ja || '') + '</span></div>';
+    }).join('') + '</div>' : '') +
     (good.length ? '<div><h4>よかったところ</h4><ul>' + good.map((g) => '<li>' + esc(g) + '</li>').join('') + '</ul></div>' : '') +
     (fixes.length ? '<div><h4>言い直すともっと自然になる文</h4>' + fixes.map((f) =>
       '<div class="fix"><span class="said">' + esc(f.said) + '</span><span class="better">' + esc(f.better) + '</span><span class="fb-note">' + esc(f.why_ja || '') + '</span></div>').join('') + '</div>'
       : '<div><h4>言い直しが必要な文</h4><p class="fb-note">大きな間違いはありませんでした。</p></div>') +
-    (phrases.length ? '<div><h4>このシーンで使えるフレーズ</h4>' + phrases.map((p, i) =>
+    (phrases.length ? '<div><h4>' + (passage ? '答えるときに使える表現' : 'このシーンで使えるフレーズ') + '</h4>' + phrases.map((p, i) =>
       '<div class="phrase"><div><div class="en">' + esc(p.en) + '</div><div class="ja">' + esc(p.ja || '') + '</div></div><button type="button" class="mini" data-i="' + i + '">' + ICON.play + '聞く</button></div>').join('') + '</div>' : '');
   $$('.phrase .mini', box).forEach((b) => b.addEventListener('click', () => TTS.speak(phrases[Number(b.dataset.i)].en)));
   box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -2469,6 +2936,7 @@ function rebuildPassages() {
     const pick = pas.list.find((x) => x.source === 'paste') || pas.list.find((x) => x.source === 'sheet') || pas.list[0];
     pas.id = pick.id; pas.para = 0; pas.sent = 0;
   }
+  if (talk.scenario.passage && !talk.iv.started) renderIvPick();
 }
 const currentPassage = () => pas.list.find((x) => x.id === pas.id) || pas.list[0];
 function resultsFor(h) { return pas.results[h] || (pas.results[h] = {}); }
