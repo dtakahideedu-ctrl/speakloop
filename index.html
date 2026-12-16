@@ -555,6 +555,56 @@ body.gated .toolbar, body.gated .panel, body.gated .foot { display: none !import
 .type-form { flex: 1; min-width: 0; display: flex; gap: 8px; }
 .type-form input { flex: 1; width: 0; min-width: 0; padding: 12px 13px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); }
 
+/* café role play (AI会話) */
+.tag.goal { background: var(--accent-soft); color: var(--accent); }
+.cafe-setup { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md); padding: 16px; display: grid; gap: 14px; min-width: 0; }
+.cafe-setup h3 { margin: 0 0 8px; font-size: var(--fs-md); }
+.cafe-levels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.cafe-lv { display: grid; gap: 3px; align-content: start; text-align: left; padding: 12px 14px; border-radius: 12px; border: 2px solid var(--line); background: var(--bg); min-width: 0; }
+.cafe-lv:hover { border-color: var(--accent); }
+.cafe-lv[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); }
+.cafe-lv .cl-name { font-weight: 700; font-size: 16px; color: var(--accent); }
+.cafe-lv .cl-t { font-weight: 700; font-size: var(--fs-sm); }
+.cafe-lv .cl-d { font-size: var(--fs-xs); color: var(--ink-2); line-height: 1.5; }
+.cafe-setup .role-desc { margin: 8px 0 0; font-size: var(--fs-sm); color: var(--ink-2); }
+.cafe-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md); padding: 14px 16px; display: grid; gap: 8px; min-width: 0; font-size: var(--fs-sm); }
+.cafe-card h3 { margin: 0; font-size: var(--fs-lg); line-height: 1.35; }
+.cafe-card p { margin: 0; overflow-wrap: anywhere; }
+.cc-head { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; font-size: var(--fs-xs); font-weight: 700; color: var(--ink-2); }
+.cc-lv { color: var(--accent); }
+.cc-role { padding: 2px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); }
+.cc-phr span { font: 600 16px/1.5 var(--font-read); }
+.cc-phr span + span::before { content: " / "; color: var(--ink-2); font-weight: 400; }
+.cc-flow { margin: 0; padding-left: 1.5em; display: grid; gap: 2px; }
+.cc-tips { margin: 0; padding-left: 1.3em; display: grid; gap: 2px; color: var(--ink-2); }
+.cc-more { border-top: 1px solid var(--line); padding-top: 8px; min-width: 0; }
+.cc-more summary { cursor: pointer; font-weight: 700; color: var(--ink-2); }
+.cc-more h3 { margin-top: 8px; font-size: var(--fs-md); }
+.cc-more h4 { margin: 10px 0 2px; font-size: var(--fs-xs); color: var(--accent); letter-spacing: 0.04em; }
+.cc-menu { list-style: none; margin: 0; padding: 0; }
+.cc-menu li { display: flex; gap: 10px; align-items: center; padding: 5px 0; border-top: 1px solid var(--line); }
+.cc-menu li:first-child { border-top: 0; }
+.cc-menu .cm-name { flex: 1; min-width: 0; font-weight: 600; }
+.cc-menu .cm-in { display: block; font-size: var(--fs-xs); font-weight: 400; color: var(--ink-2); }
+.cc-menu .cm-price { font-variant-numeric: tabular-nums; font-weight: 700; }
+.cafe-reg { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md); padding: 10px 14px; min-width: 0; }
+.cafe-reg summary { cursor: pointer; font-weight: 700; font-size: var(--fs-sm); color: var(--ink-2); }
+.reg-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-top: 10px; }
+.reg-tile { position: relative; display: grid; gap: 2px; align-content: center; text-align: left; min-height: 48px; padding: 6px 9px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); min-width: 0; }
+.reg-tile:hover:not(:disabled) { border-color: var(--accent); }
+.reg-tile:disabled { opacity: .55; }
+.reg-tile .rt-name { font-size: 13px; font-weight: 700; line-height: 1.25; padding-right: 18px; }
+.reg-tile .rt-price { font-size: var(--fs-xs); color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.reg-tile .rt-n { position: absolute; top: 5px; right: 6px; min-width: 20px; padding: 1px 5px; border-radius: 999px; background: var(--accent); color: var(--accent-ink); font-size: 12px; font-weight: 700; text-align: center; }
+.reg-order { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 4px; font-size: var(--fs-sm); }
+.reg-order li { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.reg-total { display: flex; justify-content: space-between; align-items: baseline; margin: 8px 0 0; padding-top: 8px; border-top: 1px solid var(--line); font-size: var(--fs-sm); font-weight: 700; }
+.reg-total span:last-child { font: 700 24px/1 var(--font-display); font-variant-numeric: tabular-nums; }
+@media (max-width: 520px) {
+  .cafe-levels { grid-template-columns: 1fr; }
+  .reg-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
 /* pair practice: two students, one device */
 .pair-box { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md); padding: 16px; display: grid; gap: 12px; min-width: 0; }
 .pair-roles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
@@ -599,6 +649,7 @@ a.mini { text-decoration: none; }
 .pair-card-view { display: grid; gap: 4px; padding: 10px 12px; border-radius: 10px; background: var(--surface-2); font-size: var(--fs-sm); min-width: 0; }
 .pair-card-view .pc-title { font-weight: 700; }
 .pair-card-view p { margin: 0; overflow-wrap: anywhere; }
+.pair-card-view summary { cursor: pointer; font-weight: 700; color: var(--ink-2); }
 .pair-card-view ol { margin: 2px 0 0; padding-left: 1.4em; color: var(--ink-2); }
 
 .foot { font-size: var(--fs-xs); color: var(--ink-2); line-height: 1.7; display: grid; gap: 2px; }
@@ -796,7 +847,30 @@ a.mini { text-decoration: none; }
       <p class="passage-text" id="ivPassageText"></p>
       <div class="actions"><button type="button" class="mini" id="ivEdit">本文を変える</button></div>
     </details>
+    <div class="cafe-setup" id="cafeSetup" hidden>
+      <div>
+        <h3>1. レベルを選ぶ</h3>
+        <div class="cafe-levels" id="cafeLevels" role="group" aria-label="レベル"></div>
+      </div>
+      <div>
+        <h3>2. 自分の役を選ぶ</h3>
+        <div class="seg" id="cafeRoles" role="group" aria-label="自分の役">
+          <button type="button" data-role="customer" aria-pressed="true">客役</button>
+          <button type="button" data-role="staff" aria-pressed="false">店員役</button>
+        </div>
+        <p class="role-desc" id="cafeRoleDesc" aria-live="polite"></p>
+      </div>
+      <p class="fine">シチュエーションは、20個の中からランダムに決まります。同じレベル・役では、20個を一通り終えるまで同じものは出ません。</p>
+      <div class="actions"><button type="button" class="btn primary big" id="cafeStart" disabled></button></div>
+    </div>
+    <div class="cafe-card" id="cafeCard" hidden></div>
     <div class="chat" id="chat" aria-live="polite"></div>
+    <details class="cafe-reg" id="cafeReg" open hidden>
+      <summary>レジ(注文された料理を押すと、合計が出ます)</summary>
+      <div class="reg-tiles" id="cafeRegTiles"></div>
+      <ul class="reg-order" id="cafeRegOrder"></ul>
+      <p class="reg-total"><span>合計</span><span id="cafeRegTotal" aria-live="polite">$0.00</span></p>
+    </details>
     <div class="hints" id="hintsBox" hidden></div>
     <div class="ai-off" id="talkAiOff" hidden>
       <p id="talkAiOffText"></p>
@@ -809,6 +883,11 @@ a.mini { text-decoration: none; }
       <button type="button" class="btn primary" id="reviewBtn">終了してふりかえり</button>
     </div>
     <div class="review" id="review" hidden aria-live="polite"></div>
+    <div class="actions" id="cafeNext" hidden>
+      <button type="button" class="btn" id="cafeNextSwap" data-next="swap"></button>
+      <button type="button" class="btn" data-next="draw">次のシチュエーション(ランダム)</button>
+      <button type="button" class="btn" data-next="setup">レベル・役を選び直す</button>
+    </div>
   </section>
 
   <!-- ===== 音読・シャドーイング ===== -->
@@ -982,7 +1061,8 @@ a.mini { text-decoration: none; }
           <button type="button" data-lv="2" aria-pressed="false">★★</button>
           <button type="button" data-lv="3" aria-pressed="false">★★★</button>
         </div>
-        <div class="pair-nums" id="pairCardNums" role="group" aria-label="カード番号" hidden></div>
+        <p class="fine" id="pairCardNote" hidden>番号は、授業スライドの Situation 1〜20 と同じです。AI会話の「カフェで注文(やりとり)」とも共通です。</p>
+        <div class="pair-nums" id="pairCardNums" role="group" aria-label="Situation の番号" hidden></div>
         <div class="pair-card-view" id="pairCardView" hidden aria-live="polite"></div>
       </div>
       <div class="pair-roles">
@@ -1274,10 +1354,9 @@ const SCENARIOS = [
   { id: 'passage', name: '本文インタビュー', who: 'INTERVIEWER', passage: true,
     desc: '読んだ英文(本文)について、AIが英語でインタビューします。本文を選ぶか貼り付けて、上でレベルを選んでから始めましょう。',
     role: 'an English teacher interviewing the learner about a passage they have read.' },
-  { id: 'cafe', name: 'カフェで注文', desc: 'AIは店員、あなたはお客さんです。飲み物や食べ物を注文してみましょう。', who: 'BARISTA',
-    role: 'a friendly barista at a coffee shop. The learner is a customer ordering drinks and food.',
-    opener: 'Hi there! What can I get for you today?', openerJa: 'いらっしゃいませ!ご注文は何になさいますか?',
-    hints: ['Can I get a medium latte, please?', 'What do you recommend?'] },
+  { id: 'cafe', name: 'カフェで注文(やりとり)', who: 'STAFF', cafe: true,
+    desc: 'パフォーマンステスト「Let’s Eat!」の練習です。レベルを選ぶと、ペアワークの20のシチュエーションから1つがランダムに出ます。',
+    role: 'ordering at Global Bites Cafe.' },
   { id: 'intro', name: '自己紹介', desc: '交流会で初めて会った人と話します。名前、仕事、趣味などを伝えましょう。', who: 'ALEX',
     role: 'Alex, a friendly person meeting the learner for the first time at a community event. Chat about names, work, hobbies and where you are from.',
     opener: "Hi, I don't think we've met. I'm Alex. What's your name?", openerJa: 'こんにちは、初めましてですよね。アレックスです。お名前は?',
@@ -1295,6 +1374,126 @@ const SCENARIOS = [
     opener: "Hey! What's something interesting that's happened to you recently?", openerJa: '最近、何か面白いことはあった?',
     hints: ['Actually, I started a new hobby last month.', 'Not much, but I watched a great movie.'] },
 ];
+
+/* café role play: the 20 situations of the pair-work slides (Let's Eat! ペアローテーション練習), at three levels */
+const CAFE_BUDGET = 15;
+const CAFE_MENU = [
+  { id: 'burger', g: 'Mains', en: 'Classic Cheeseburger', p: 9.5, re: /burger/, ja: '牛肉パティ・チェダーチーズ・レタス・トマト・玉ねぎ(玉ねぎ抜きにできる)', fact: 'beef patty, melted cheddar, lettuce, tomato, onion; can be made with no onion' },
+  { id: 'pasta', g: 'Mains', en: 'Spicy Seafood Pasta', p: 11, re: /pasta/, ja: 'エビ・イカ・辛いトマトソース', tagJa: 'シーフード', fact: 'shrimp and squid, spicy tomato sauce; the only spicy dish and the only dish with seafood' },
+  { id: 'salad', g: 'Mains', en: 'Healthy Garden Salad', p: 7, re: /salad/, ja: '葉物野菜・ミニトマト・きゅうり・あっさりしたドレッシング(肉・チーズなし)', fact: 'mixed greens, cherry tomatoes, cucumbers, light vinaigrette; no meat, no cheese; the healthiest main' },
+  { id: 'wrap', g: 'Mains', en: 'Chicken Caesar Wrap', p: 8.5, re: /wrap/, ja: 'グリルチキン・ロメインレタス・パルメザンチーズ・シーザードレッシング(トマトなし)', fact: 'grilled chicken, romaine lettuce, parmesan cheese, Caesar dressing; the only main with no tomato' },
+  { id: 'fries', g: 'Sides', en: 'Crispy French Fries', p: 4, re: /fries|fry/, ja: 'フライドポテト・海塩', fact: 'potato fries with sea salt' },
+  { id: 'bread', g: 'Sides', en: 'Garlic Bread', p: 3.5, re: /garlic|bread/, ja: 'バゲット・ガーリックハーブバター', fact: 'warm toasted baguette with garlic herb butter' },
+  { id: 'juice', g: 'Drinks', en: 'Fresh Orange Juice', p: 3.5, re: /juice|orange/, ja: '果汁100%・カフェインなし', fact: '100% orange juice, sweet, no caffeine' },
+  { id: 'tea', g: 'Drinks', en: 'Iced Green Tea', p: 3, re: /tea/, ja: '無糖(甘くない)・カフェインあり', fact: 'unsweetened (not sweet), has caffeine' },
+  { id: 'coffee', g: 'Drinks', en: 'Coffee (Hot / Iced)', p: 3.5, re: /coffee/, ja: 'ホットかアイスを選ぶ・カフェインあり', fact: 'hot or iced, has caffeine' },
+  { id: 'cheesecake', g: 'Treats', en: 'New York Cheesecake', p: 5, re: /cheese\s?cake/, ja: '濃厚なベイクドチーズケーキ(ナッツなし・冷たい)', fact: 'rich baked cheesecake, served cold, no nuts' },
+  { id: 'brownie', g: 'Treats', en: 'Warm Chocolate Brownie', p: 4.5, re: /brownie/, ja: 'チョコレート・くるみ(温かい)', tagJa: 'ナッツ', fact: 'baked with walnuts (nuts), served warm; the only warm dessert' },
+];
+// key: the 初級/中級/上級 value written to the log, so the ★ level can be read there too
+const CAFE_LV = {
+  1: { star: '★', name: 'Basic', key: 'beginner', t: '基本の注文', d: '料理や飲み物を選んで注文し、店員の質問に答える',
+    lang: 'Use very simple words and short sentences (about CEFR A1-A2, at most about 10 words per sentence).' },
+  2: { star: '★★', name: 'Standard', key: 'intermediate', t: '質問して確かめる', d: 'アレルギーや苦手なもの、値段などを質問してから注文する',
+    lang: 'Use simple everyday English (about CEFR A2) and short sentences.' },
+  3: { star: '★★★', name: 'Advanced', key: 'advanced', t: '予算$15で工夫する', d: '品切れや予算オーバーに、理由をつけて注文を変えたり足したりする',
+    lang: 'Use clear, natural everyday English (about CEFR A2-B1), still in short sentences.' },
+};
+const CAFE_ROLES = {
+  customer: { ja: '客役', ai: 'STAFF', aiJa: '店員' },
+  staff: { ja: '店員役', ai: 'CUSTOMER', aiJa: 'お客さん' },
+};
+/* Situation 1-20 → [★, ★★, ★★★] → [title, mission, useful expressions], word for word from the slides */
+const CAFE_SITS = [
+  [["おなかペコペコ", "メインと飲み物を1つずつ注文する", "I’d like ~ and ~, please."], ["シーフードアレルギー", "料理にシーフードが入っているか質問してから注文する", "Does the ~ have seafood in it?"], ["パスタが品切れ", "予算は$15。理由をつけて別の料理に変え、もう1品足す", "Then I’ll have ~, because ~."]], // 1
+  [["甘いものが食べたい", "デザートと飲み物を注文する", "I’d like ~ and ~, please."], ["玉ねぎが苦手", "おすすめを聞いて、玉ねぎ抜きで注文する", "What do you recommend? ／ No onion, please."], ["予算$15で3品", "合計を聞き、$15を超えたら1品やめる", "How much is it in total? ／ I’ll cancel the ~."]], // 2
+  [["暑い日", "冷たい飲み物とサイドを注文する", "Can I have ~ and ~?"], ["ナッツアレルギー", "デザートにナッツが入っているか質問してから注文する", "Does the ~ have nuts in it?"], ["友だちと2人", "友だちはシーフードアレルギー。確認して、注文を1つ変える", "My friend can’t eat seafood. Can I change ~ to ~?"]], // 3
+  [["コーヒー好き", "メインとコーヒーを注文する。Hot or iced? に答える", "Iced, please. ／ Hot, please."], ["チーズが苦手", "ラップにチーズが入っているか質問し、ほかの料理にする", "Is there cheese in the wrap?"], ["友だちの誕生日", "デザートと飲み物を2つずつ。$15に合わせて注文を変える", "Two ~, please. ／ Can I change ~ to ~?"]], // 4
+  [["部活のあと2人で", "同じ飲み物を2つとサイドを注文する（数を言う）", "Two ~, please."], ["辛いものが苦手", "パスタが辛いか質問し、ほかの料理にする", "Is the pasta spicy?"], ["最初は飲み物だけ", "理由をつけて料理を追加。デザートは$15を超えるのでやめる", "I’m hungry. Can I add ~?"]], // 5
+  [["野菜不足", "ヘルシーなメインと飲み物を注文。Anything else? に答える", "That’s all."], ["デザートで迷う", "AとB、どちらがおすすめか質問して注文する", "Which do you recommend, A or B?"], ["肉を食べない", "おなかペコペコで予算$15。肉なしの料理を聞き、理由をつけて追加", "I don’t eat meat. Which dishes don’t have meat?"]], // 6
+  [["食後に甘いもの", "メインとデザートを注文。店員の確認を聞いて、まちがいを直す", "No, I ordered ~."], ["甘い飲み物が苦手", "緑茶が甘いか質問し、メインと一緒に注文する", "Is the iced green tea sweet?"], ["油ものをひかえ中", "店員のおすすめを、理由をつけて断り、別の料理を選ぶ", "No, thank you. I’m trying to eat less oily food."]], // 7
+  [["友だちのおつかい", "オレンジジュースとブラウニーを Can I have ~? で注文する", "Can I have ~ and ~?"], ["トマトが苦手", "サラダにトマトが入っているか質問し、トマトなしのメインを聞いて注文", "Is there tomato in the salad? ／ Which main has no tomato?"], ["友だちと2人で$15", "シェアできるものを相談して、$15以内で注文する", "We have $15. What can we share?"]], // 8
+  [["にぎやかな店", "メインと飲み物を注文。合計が聞こえなかったら聞き返す", "Sorry? Could you say that again?"], ["安いサイドがいい", "どちらが安いか質問し、安いほうと飲み物を注文する", "Which is cheaper, A or B?"], ["サラダとラップで迷う", "それぞれの中身を質問して比べ、理由をつけて選ぶ＋飲み物", "What’s in the ~? ／ I’ll have ~ because ~."]], // 9
+  [["初めての店", "おすすめを聞いて、その料理と飲み物を注文。支払いで Here you are.", "What do you recommend?"], ["食べきれるか心配", "3品注文したあと、デザートを取り消して新しい合計を聞く", "Can I cancel the ~? ／ How much is it now?"], ["2回目の来店", "前回の料理の感想を伝えて同じ料理を注文。おすすめのサイドにも挑戦", "I had ~ last time. It was really good!"]], // 10
+  [["値段が気になる", "メインの値段を聞いてから、メインと飲み物を注文する", "How much is the ~?"], ["人気メニューは？", "いちばん人気のメインを聞いて、それと飲み物を注文する", "What’s the most popular main?"], ["バーガーが品切れ", "注文したバーガーが品切れ。理由をつけて別の料理を選び、$15以内でまとめる", "Oh, no. Then I’ll have ~, because ~."]], // 11
+  [["3品まとめて", "メイン・サイド・飲み物を一度に注文する", "I’d like ~, ~, and ~, please."], ["ヘルシーなほうがいい", "2つの料理のうち、どちらがヘルシーか質問して選ぶ", "Which is healthier, A or B?"], ["チーズケーキが品切れ", "デザートが品切れ。代わりのデザートを選び、$15以内でまとめる", "That’s too bad. What else do you have?"]], // 12
+  [["姉と2人で", "ちがう飲み物を1つずつとサイドを注文する（数を言う）", "One ~ and one ~, please."], ["メニューにない飲み物", "メニューにない飲み物を頼み、ないと言われたら代わりを注文する", "Do you have cola? ／ Then, ~, please."], ["$20で支払う", "合計を聞いて$20を渡し、おつりが正しいか確かめる", "Here’s $20. My change is $__, right?"]], // 13
+  [["メニューを指さして", "名前が読めない料理を、メニューを指さして注文する＋飲み物", "This one, please."], ["飲み物を変えたい", "注文したあとで、飲み物を別のものに変える", "Can I change the ~ to ~?"], ["ちょうど$15", "合計がちょうど$15になる組み合わせを、店員と相談して注文する", "Can I make it exactly $15?"]], // 14
+  [["まだ決まっていない", "Are you ready to order? に答え、少し考えてから注文する", "Just a moment, please."], ["カフェインが苦手", "飲み物にカフェインが入っているか質問して選ぶ", "Does the ~ have caffeine?"], ["$15でおなかいっぱい", "$15でいちばん満足できる組み合わせを、店員に相談して注文する", "I have $15. What should I get?"]], // 15
+  [["追加で注文", "Anything else? に Yes と答えて、もう1品足す", "Yes. ~, too, please."], ["寒い日", "温かいデザートがあるか質問して注文する", "Do you have any warm desserts?"], ["アレルギーが2つ", "ナッツとシーフードのアレルギー。食べられる料理で3品、$15以内", "I’m allergic to nuts and seafood. Which dishes are safe?"]], // 16
+  [["小腹がすいた", "サイドを1つだけ注文する。飲み物はいらない", "Just ~, please. ／ No, thank you."], ["おすすめの理由", "おすすめを聞き、理由をたずねてから注文する", "What do you recommend? ／ Why?"], ["量がわからない", "料理の量を質問し、何品注文するか決める（$15以内）", "Is the ~ big? Is one enough?"]], // 17
+  [["確認に答える", "メイン・デザート・飲み物を注文し、店員の確認に答える", "Yes, that’s right."], ["料理に合う飲み物", "料理に合う飲み物を質問して、一緒に注文する", "What drink goes well with the ~?"], ["明日は試合", "部活の試合の前日。力が出る料理を聞き、理由をつけて$15以内で注文", "I have a game tomorrow. What’s good for energy?"]], // 18
+  [["好きなものを伝える", "好きなものを伝えてから、デザートと飲み物を注文する", "I like ~. Can I have ~?"], ["辛いものが好き", "辛い料理があるか質問して注文する", "Do you have any spicy food?"], ["新メニューを提案", "注文のあと、店に加えてほしいメニューを理由とともに提案する", "I think you should have ~, because ~."]], // 19
+  [["あいさつ上手", "Hello! で始めて注文し、Thank you! で気持ちよく終える", "Thank you. Have a nice day!"], ["店員のお気に入り", "店員の好きなデザートを聞いて、それを注文する", "What’s your favorite dessert?"], ["世間話から注文", "あいさつのあと、天気などをひとこと話してから注文する", "It’s cold today, isn’t it?"]], // 20
+];
+/* What the AI needs to run a situation, from the slides' speaker notes. Key: situation-level. s = when the AI is the staff, c = when the AI is the customer. */
+const CAFE_NOTES = {
+  '1-3': { s: 'When the pasta is ordered, say it is sold out and let the customer choose another dish.', c: 'First order the Spicy Seafood Pasta. When you hear it is sold out, choose another main with a reason (because ...), then add one more item so that the total stays within $15.' },
+  '2-2': { s: 'Recommend the Classic Cheeseburger (it is the only dish with onion, and it can be made with no onion).', c: 'Ask for a recommendation. If it is the cheeseburger, order it with no onion. If it is something else, ask if it has onion before you order.' },
+  '2-3': { s: 'Tell the total when asked. After one item is cancelled, tell the new total.', c: 'Order a Classic Cheeseburger, Crispy French Fries and a Coffee ($17.00 in all). Ask the total. Then cancel one item and say why.' },
+  '3-2': { s: 'The brownie has walnuts. The cheesecake has no nuts.', c: 'Ask if a dessert has nuts before you order. Do not order the brownie.' },
+  '3-3': { s: 'If the order has the Spicy Seafood Pasta and the customer says the friend cannot eat seafood, explain that it has shrimp and squid.', c: 'Order one dish for you and one for your friend, one of them the Spicy Seafood Pasta. Then say your friend has a seafood allergy, check if the dish is safe, and change the pasta to another dish.' },
+  '4-1': { s: 'You must ask "Hot or iced?" when coffee is ordered.', c: 'Do not say hot or iced until you are asked. If the staff never asks, say it yourself before the total.' },
+  '4-2': { s: 'The wrap has parmesan and the burger has cheddar. The salad and the pasta have no cheese.', c: 'Ask if the wrap has cheese. It does, so order the salad or the pasta and a drink.' },
+  '4-3': { s: 'Two brownies and two iced green teas are exactly $15.00. It is the only set of two desserts and two drinks within $15, so suggest it only if the customer asks for help.', c: 'It is your friend\'s birthday. First order two cheesecakes and two orange juices ($17.00 in all). Ask the total, then change the order to two brownies and two iced green teas (exactly $15.00).' },
+  '5-2': { s: 'The pasta is spicy. No other dish is spicy.', c: 'Ask if the pasta is spicy. It is, so order another main and a drink.' },
+  '5-3': { s: 'Tell the new total each time something is added.', c: 'First order only a Coffee. Then say you are hungry and add a Classic Cheeseburger. Then ask about a dessert, notice that it would go over $15, and give it up.' },
+  '6-1': { s: 'Ask "Anything else?" so that the customer can answer.', c: 'Order the salad and a drink. When you hear "Anything else?", answer "That\'s all."' },
+  '6-2': { s: 'When asked to choose between two desserts, recommend one with a short reason.', c: 'Ask which dessert the staff recommends, the cheesecake or the brownie, and order that one.' },
+  '6-3': { s: 'Dishes with no meat: the salad, the fries and the garlic bread. The burger has beef and the wrap has chicken.', c: 'Ask which dishes have no meat. Order the salad, then add a side with a reason (you are very hungry), and a drink if it fits in $15.' },
+  '7-1': { s: 'IMPORTANT: when you repeat the order, say ONE item wrong on purpose, only once, so that the customer can correct you. Keep the real order in "order". After the correction, apologize and say the right order.', c: 'Listen to the staff repeating your order. If it is wrong, correct it ("No, I ordered ~."). The staff may make this mistake on purpose as part of the practice, so never count it as a problem.' },
+  '7-2': { s: 'The iced green tea is unsweetened, so it is not sweet.', c: 'Ask if the iced green tea is sweet, then order it with a main.' },
+  '7-3': { s: 'Recommend the Classic Cheeseburger with fries first. When the customer refuses, accept it kindly and ask what they would like instead.', c: 'Ask for today\'s recommendation. Politely refuse it with a reason (you are trying to eat less oily food) and choose a lighter dish.' },
+  '8-1': { c: 'You are buying for your friend. Order a Fresh Orange Juice and a Warm Chocolate Brownie with "Can I have ~ and ~?".' },
+  '8-2': { s: 'The burger, the pasta and the salad all have tomato. The Chicken Caesar Wrap is the only main with no tomato.', c: 'Ask if the salad has tomato. It does, so ask which main has no tomato and order that one.' },
+  '8-3': { s: 'Suggest things to share. Example: fries, garlic bread and two iced green teas are $13.50.', c: 'You are two people with only $15. Ask what you can share, then order food to share and two drinks within $15.' },
+  '9-1': { s: 'IMPORTANT: the café is noisy. The first time you tell the total, the customer must not catch it: write "That\'s ... ... , please." with no amount and no {TOTAL}. When the customer asks you to say it again, say it clearly with {TOTAL}.', c: 'The café is noisy. The first time you hear the total, you cannot catch it: say "Sorry? Could you say that again?". The second time, pay.' },
+  '9-2': { s: 'The garlic bread ($3.50) is cheaper than the fries ($4.00).', c: 'Ask which is cheaper, the fries or the garlic bread. Order the cheaper one and a drink.' },
+  '9-3': { s: 'When asked, say what is in each dish.', c: 'Ask what is in the salad and what is in the wrap, one at a time. Choose one with a reason and add a drink.' },
+  '10-1': { s: 'Recommend one main with a short reason. Tell the total and take the money.', c: 'Ask for a recommendation and order it with a drink. Say "Here you are." when you pay.' },
+  '10-2': { s: 'Tell the total after the order. When the dessert is cancelled, tell the new total.', c: 'Order a main, a drink and a dessert. After you hear the total, cancel the dessert and ask how much it is now.' },
+  '10-3': { s: 'React to the customer\'s comment about last time. Recommend one side with a short reason when asked.', c: 'Say you had the Chicken Caesar Wrap last time and it was really good. Order it again, then ask which side the staff recommends and order that too.' },
+  '11-2': { s: 'Choose any main that is not sold out as the most popular one, and say why in a few words.', c: 'Ask what the most popular main is, then order it with a drink.' },
+  '11-3': { s: 'When the burger is ordered, say it is sold out and let the customer choose another dish.', c: 'First order the Classic Cheeseburger. When you hear it is sold out, choose another dish with a reason and keep the total within $15.' },
+  '12-2': { s: 'The salad is healthier than the other mains. Answer with a short reason.', c: 'Ask which is healthier, the salad or the burger, and choose one with a drink.' },
+  '12-3': { s: 'When the cheesecake is ordered, say it is sold out. The other dessert is the brownie (it has walnuts).', c: 'Order a main and the New York Cheesecake. When you hear it is sold out, ask what else they have, choose another dessert and keep the total within $15.' },
+  '13-2': { s: 'If the customer asks for a drink that is not on the menu (for example cola), say "I\'m sorry, we don\'t have ~." and let them choose another one.', c: 'Ask for cola, which is not on the menu. When you hear they do not have it, order another drink.' },
+  '13-3': { s: 'The customer pays with $20. The right change is {CHANGE}. Confirm it, or correct the customer kindly if they say a wrong amount.', c: 'When you hear the total, give $20. Then check your change: "My change is {CHANGE}, right?"' },
+  '14-1': { s: 'The customer points at the menu because they cannot read the name. "[pointing at ...]" after their line tells you which item. Say the name of the dish clearly when you confirm it. If they say "this one" without pointing, ask them to point at the menu.', c: 'You cannot read the name of the dish. Say "This one, please." without saying its name, and put the exact menu name in "point". The app shows the staff which item you are pointing at. Then order a drink by name.' },
+  '14-2': { c: 'Order a main and a drink. After the staff repeats the order, change the drink to another one.' },
+  '14-3': { s: 'Sets that are exactly $15.00: wrap + garlic bread + iced green tea; salad + cheesecake + iced green tea; salad + brownie + orange juice. Let the customer think too, and help with ideas.', c: 'You want the total to be exactly $15. Order the Chicken Caesar Wrap first, ask if you can make it exactly $15, and decide with the staff. Wrap + garlic bread + iced green tea is exactly $15.00.' },
+  '15-1': { s: 'If the customer needs time, say "Sure, take your time." and then ask again if they are ready.', c: 'When you are asked if you are ready, first say "Just a moment, please." Order in your next turn.' },
+  '15-2': { s: 'Only the orange juice has no caffeine. The green tea and the coffee have caffeine.', c: 'You cannot have caffeine. Ask if the iced green tea has caffeine, then choose a drink without it.' },
+  '15-3': { s: 'Help the customer with ideas. Examples: wrap + garlic bread + iced green tea = $15.00; burger + fries = $13.50; salad + fries + iced green tea = $14.00.', c: 'Say you have $15 and you are very hungry. Ask what you should get, talk about the idea, then order.' },
+  '16-1': { s: 'Ask "Anything else?" after the first order so that the customer can add one more item.', c: 'Order one item. When you hear "Anything else?", say yes and add one more item.' },
+  '16-2': { s: 'The only warm dessert is the Warm Chocolate Brownie. It has walnuts.', c: 'It is a cold day. Ask if they have any warm desserts and order one.' },
+  '16-3': { s: 'The brownie (nuts) and the pasta (seafood) are not safe. All other items are safe.', c: 'Say you are allergic to nuts and seafood and ask which dishes are safe. Order three safe items within $15, for example the salad, the fries and an iced green tea ($14.00).' },
+  '17-1': { s: 'Ask if the customer would like a drink, so that they can say "No, thank you."', c: 'Order only one side. If you are offered a drink, say "No, thank you."' },
+  '17-2': { s: 'Recommend one dish. Wait until the customer asks why, then give a reason.', c: 'Ask for a recommendation, ask why, then order it.' },
+  '17-3': { s: 'You can decide how big the dishes are, for example: the burger is big, so one is enough; the salad is not so big.', c: 'Ask how big a dish is and if one is enough. Then decide how many items to order within $15.' },
+  '18-1': { s: 'Repeat the whole order and ask "..., right?" so that the customer can confirm it.', c: 'Order a main, a dessert and a drink. When the staff repeats the order, say "Yes, that\'s right." (or correct it if it is wrong).' },
+  '18-2': { s: 'Choose a drink that goes well with the dish and give a short reason.', c: 'Choose a main, ask what drink goes well with it, and order both.' },
+  '18-3': { s: 'Recommend a dish that gives energy, with a short reason.', c: 'Say you have a game tomorrow. Ask what is good for energy, then order with a reason within $15.' },
+  '19-2': { s: 'The Spicy Seafood Pasta is the only spicy dish.', c: 'Ask if they have any spicy food and order it with a drink.' },
+  '19-3': { s: 'When the customer suggests a new menu item, thank them for the idea and react to it.', c: 'Order first. Then suggest one new item for the menu and say why.' },
+  '20-1': { c: 'Start with "Hello!" and finish with "Thank you. Have a nice day!"' },
+  '20-2': { s: 'Tell the customer your favorite dessert with a short reason.', c: 'Ask what the staff member\'s favorite dessert is and order it.' },
+  '20-3': { s: 'If the customer makes small talk, answer it in a friendly way before you take the order.', c: 'After the greeting, make one line of small talk (for example about the weather), then order.' },
+};
+/* Reviews read these in place of the notes above where the notes are about how the app plays the situation. */
+const CAFE_FACTS = {
+  '7-1': 'The staff may repeat the order with one item wrong on purpose, so that the customer can correct it. This is part of the practice, so never count it as a mistake of the staff.',
+  '9-1': 'The café is noisy, so the customer may not catch the total and ask for it again. Asking back is the point of the mission. The staff may say the total unclearly the first time on purpose.',
+  '14-1': 'The customer cannot read the name of the dish and points at the menu, so "This one, please." without the name is right. If the transcript does not show the pointing, do not treat it as missing.',
+};
+// ★★★ starts with the pasta sold out, as on the school's POS. The card needs another dish in 11 and 12, and the pasta itself in 3.
+const cafeSoldOut = (n, lv) => (lv !== 3 ? '' : n === 3 ? '' : n === 11 ? 'burger' : n === 12 ? 'cheesecake' : 'pasta');
+/* The three points of the performance test rubric (A = 3, B = 2 is the goal, C = 1) */
+const CAFE_RUBRIC = {
+  express: { ja: '表現', en: 'EXPRESSIONS (知識・技能). A: uses polite expressions correctly and says dish names clearly. B: basic expressions work even with some mistakes. C: only single words or many mistakes, hard to understand. You only see text, so never comment on pronunciation.' },
+  respond: { ja: '条件への対応', en: 'RESPONDING TO THE CARD (思考・判断・表現). A: meets the conditions of the card and also adds a reason, a question or a suggestion. B: orders (or takes the order) in line with the conditions of the card, such as an allergy, the budget or a sold-out dish. C: does not meet the conditions.' },
+  keep: { ja: 'やり取りの継続', en: 'KEEPING THE TALK GOING (主体的な態度). A: asks back, confirms or uses fillers (Sorry? / Let me see...) and goes on to the final greeting. B: keeps going by themselves, even with some gaps. C: leaves it to the partner or stops on the way. You cannot see silence, so judge only from the words.' },
+};
 
 /* passage interview: each level is a fixed plan of question types */
 const IV_STAGES = {
@@ -2070,6 +2269,7 @@ function renderLevelDesc() {
   const on = currentTab === 'talk' && talk.scenario.passage;
   el.hidden = !on;
   if (on) el.innerHTML = IV_LEVELS[settings.level].desc;
+  el.parentElement.hidden = currentTab === 'talk' && !!talk.scenario.cafe; // the café role play has its own ★ levels
 }
 $$('#levelSeg button').forEach((b) => b.addEventListener('click', () => {
   if (settings.level === b.dataset.level) return;
@@ -2114,6 +2314,8 @@ const talk = {
   scenario: SCENARIOS[0], turns: [], hints: [], look: '', busy: false, ctl: null,
   // passage interview: plan = question types in order, pos = index of the question being answered
   iv: { started: false, text: '', title: '', level: 'beginner', plan: [], pos: 0, followed: false, done: false },
+  // café role play: lv = ★ level (0 = not chosen yet), role = the learner's role, n = situation 1-20, order = what the AI has understood so far
+  cf: { started: false, done: false, lv: 0, role: 'customer', n: 0, title: '', mission: '', phrases: [], sold: '', order: [], reg: {}, point: '', canPoint: false },
 };
 const chat = $('#chat');
 const TALK_IDLE = 'マイクを押して英語で返事をしましょう。話し終えて4秒ほどたつと自動で送ります(すぐ送るときは、もう一度押します)。';
@@ -2139,23 +2341,24 @@ $('#scenarioChips').addEventListener('click', (e) => {
 
 function scrollChat() { chat.scrollTop = chat.scrollHeight; }
 
-function addAI({ text, ja, hints, look, qTag }) {
+function addAI({ text, ja, hints, look, qTag, point }) {
   const el = document.createElement('div');
   el.className = 'msg ai';
   el.innerHTML =
-    '<div class="who">' + esc(talk.scenario.who) + ' · AI</div>' +
+    '<div class="who">' + esc(aiName()) + ' · AI</div>' +
     (qTag ? '<span class="q-tag">' + esc(qTag) + '</span>' : '') +
     '<p class="en">' + esc(text) + '</p>' +
+    (point ? '<span class="q-tag">メニューの ' + esc(point) + ' を指さしています</span>' : '') +
     (ja ? '<p class="ja" hidden>' + esc(ja) + '</p>' : '') +
     '<div class="msg-tools"><button type="button" class="mini" data-act="play">' + ICON.play + '聞く</button>' +
     (ja ? '<button type="button" class="mini" data-act="ja" aria-pressed="false">訳</button>' : '') + '</div>';
-  el.querySelector('[data-act="play"]').addEventListener('click', () => TTS.speak(text));
+  el.querySelector('[data-act="play"]').addEventListener('click', () => sayTalk(text));
   const jaBtn = el.querySelector('[data-act="ja"]');
   if (jaBtn) jaBtn.addEventListener('click', () => {
     const p = el.querySelector('.ja'); p.hidden = !p.hidden; jaBtn.setAttribute('aria-pressed', String(!p.hidden));
   });
   chat.append(el);
-  talk.turns.push({ role: 'ai', text });
+  talk.turns.push(point ? { role: 'ai', text, point } : { role: 'ai', text });
   talk.hints = hints || [];
   talk.look = look || '';
   renderHints(false);
@@ -2166,7 +2369,7 @@ function addMe(text, meta) {
   const el = document.createElement('div');
   el.className = 'msg me';
   const w = wpmOf(text, meta.speechMs);
-  el.innerHTML = '<p class="en">' + esc(text) + '</p>' +
+  el.innerHTML = '<p class="en">' + esc(text) + '</p>' + (meta.point ? '<span class="q-tag">メニューの ' + esc(meta.point) + ' を指さしています</span>' : '') +
     '<div class="meta">' + (meta.typed ? 'キーボード入力' : '音声') + (w ? ' · 約 ' + w + ' wpm' : '') + '</div>' +
     '<div class="fb" hidden></div>';
   chat.append(el);
@@ -2204,7 +2407,8 @@ function addTyping() {
 const checkResult = (check) => (check && ['good', 'partial', 'miss'].includes(check.result) ? check.result : 'partial');
 
 // fb = English feedback; check + stage = content check against the passage (interview only)
-function renderFeedback(meEl, fb, check, stage) {
+// content = a note about the facts of the role play (price, allergy, sold out ...; café only)
+function renderFeedback(meEl, fb, check, stage, content) {
   if (!meEl) return;
   const box = meEl.querySelector('.fb');
   const parts = [];
@@ -2217,6 +2421,7 @@ function renderFeedback(meEl, fb, check, stage) {
     parts.push('<div class="fb-part"><span class="tag ' + cls + '">内容: ' + IV_STAGES[stage].labels[r] + '</span>' +
       (note ? '<p class="fb-note">' + esc(note) + '</p>' : '') + '</div>');
   }
+  if (content) parts.push('<div class="fb-part"><span class="tag miss">内容を確かめよう</span><p class="fb-note">' + esc(content) + '</p></div>');
   if (fb && typeof fb === 'object') {
     better = String(fb.better || '').trim();
     const note = String(fb.note_ja || '').trim();
@@ -2232,7 +2437,7 @@ function renderFeedback(meEl, fb, check, stage) {
   if (!parts.length) return;
   box.innerHTML = parts.join('');
   const b = box.querySelector('[data-act="better"]');
-  if (b) b.addEventListener('click', () => TTS.speak(better));
+  if (b) b.addEventListener('click', () => sayTalk(better));
   box.hidden = false;
 }
 
@@ -2247,6 +2452,8 @@ function logTalkTurn(meEl, out, stage) {
   if (IV_STAGES[stage] && out.check && typeof out.check === 'object') {
     const note = String(out.check.note_ja || '').trim();
     feedback = '内容: ' + IV_STAGES[stage].labels[checkResult(out.check)] + (note ? '(' + note + ')' : '') + ' / 英語: ' + (good ? 'GOOD' : better);
+  } else if (cafeOn() && String(out.content_ja || '').trim()) {
+    feedback = '内容: ' + String(out.content_ja).trim() + ' / 英語: ' + (good ? 'GOOD' : better);
   }
   logPractice(Object.assign({}, meEl._entry, { score: good ? 1 : 0, max: 1, feedback }));
 }
@@ -2264,9 +2471,319 @@ function renderHints(open) {
     (talk.hints.length ? '<span class="eyebrow">' + (talk.scenario.passage ? 'こんな書き出しで答えられます' : 'こんなふうに返せます') + '</span>' : '') +
     talk.hints.map((h, i) =>
       '<div class="hint-item"><p>' + esc(h) + '</p><button type="button" class="mini" data-i="' + i + '">' + ICON.play + '聞く</button></div>').join('');
-  $$('button', box).forEach((b) => b.addEventListener('click', () => TTS.speak(talk.hints[Number(b.dataset.i)])));
+  $$('button', box).forEach((b) => b.addEventListener('click', () => sayTalk(talk.hints[Number(b.dataset.i)])));
 }
 $('#hintBtn').addEventListener('click', () => renderHints($('#hintsBox').hidden));
+
+/* ----- café role play: choose only the level (and the role), the situation is drawn at random ----- */
+const cafeItem = (id) => CAFE_MENU.find((x) => x.id === id);
+const money = (n) => '$' + Number(n).toFixed(2);
+const cafeTotal = (order) => order.reduce((n, x) => n + cafeItem(x.id).p * x.qty, 0);
+const cafeOrderText = (order) => order.map((x) => x.qty + ' × ' + cafeItem(x.id).en + (x.note ? ' (' + x.note + ')' : '')).join(', ');
+const cafeOn = () => !!talk.scenario.cafe;
+const cafeAiIsStaff = () => talk.cf.role === 'customer';
+const aiName = () => (cafeOn() ? CAFE_ROLES[talk.cf.role].ai : talk.scenario.who);
+const cafeLevelJa = (lv) => CAFE_LV[lv].star + ' ' + CAFE_LV[lv].name;
+const cafeItemLabel = () => 'カフェで注文(' + CAFE_LV[talk.cf.lv].star + '・' + CAFE_ROLES[talk.cf.role].ja + ') S' + talk.cf.n + ' ' + talk.cf.title;
+
+/* Prices are read the way they are taught in class: $13.50 → thirteen fifty, $3.00 → three dollars */
+function numWords(n) {
+  const a = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'];
+  const b = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
+  if (n < 20) return a[n];
+  if (n < 100) return b[Math.floor(n / 10)] + (n % 10 ? '-' + a[n % 10] : '');
+  return String(n);
+}
+function cafeSpeech(t) {
+  return String(t).replace(/\$(\d+)(?:\.(\d{2}))?/g, (_, d, c) => {
+    const D = Number(d), C = Number(c || 0);
+    if (!C) return numWords(D) + (D === 1 ? ' dollar' : ' dollars');
+    return D ? numWords(D) + ' ' + (C < 10 ? 'oh ' : '') + numWords(C) : numWords(C) + ' cents';
+  }).replace(/\$?_{2,}|~/g, '...');
+}
+const sayTalk = (t) => TTS.speak(cafeOn() ? cafeSpeech(t) : t);
+
+/** A random situation out of the 20 (role 'pair' = the ペア練習 tab). The ones already drawn at this level and role come back only after all 20 were used. */
+function cafeSeen(lv, role, n) {
+  const raw = store.get(ukey('cafeSeen'), {});
+  const all = raw && typeof raw === 'object' ? raw : {};
+  const list = (Array.isArray(all[role + lv]) ? all[role + lv] : []).filter((x) => x >= 1 && x <= CAFE_SITS.length);
+  if (n == null) return list;
+  all[role + lv] = list.filter((x) => x !== n).concat(n);
+  store.set(ukey('cafeSeen'), all);
+  return all[role + lv];
+}
+function cafeDraw(lv, role) {
+  const nums = CAFE_SITS.map((_, i) => i + 1);
+  const seen = cafeSeen(lv, role);
+  let rest = nums.filter((n) => !seen.includes(n));
+  if (!rest.length) {
+    const last = seen[seen.length - 1];
+    const all = store.get(ukey('cafeSeen'), {}) || {};
+    all[role + lv] = [];
+    store.set(ukey('cafeSeen'), all);
+    rest = nums.filter((n) => n !== last);
+  }
+  return rest[Math.floor(Math.random() * rest.length)];
+}
+
+function renderCafeSetup() {
+  const cf = talk.cf;
+  $('#cafeLevels').innerHTML = [1, 2, 3].map((k) => '<button type="button" class="cafe-lv" data-lv="' + k + '" aria-pressed="' + (cf.lv === k) + '">' +
+    '<span class="cl-name">' + cafeLevelJa(k) + '</span><span class="cl-t">' + esc(CAFE_LV[k].t) + '</span><span class="cl-d">' + esc(CAFE_LV[k].d) + '</span></button>').join('');
+  $$('#cafeRoles button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.role === cf.role)));
+  $('#cafeRoleDesc').textContent = cf.role === 'customer'
+    ? 'AIが店員です。出てきたカードのミッションを、英語で達成しましょう。'
+    : 'AIがお客さんです。あいさつから会計まで、英語で注文を受けましょう。レジで合計を計算できます。';
+  $('#cafeStart').textContent = cf.lv ? 'シチュエーションを引いて始める' : 'まずレベルを選んでください';
+  $('#cafeStart').disabled = !aiUsable() || !cf.lv;
+}
+$('#cafeLevels').addEventListener('click', (e) => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  talk.cf.lv = Number(b.dataset.lv);
+  renderCafeSetup();
+  const again = $('#cafeLevels [data-lv="' + talk.cf.lv + '"]');
+  if (again) again.focus();
+});
+$('#cafeRoles').addEventListener('click', (e) => {
+  const b = e.target.closest('button');
+  if (b) { talk.cf.role = b.dataset.role; renderCafeSetup(); }
+});
+$('#cafeStart').addEventListener('click', () => beginCafe(cafeDraw(talk.cf.lv, talk.cf.role)));
+
+/** Starts situation n with the chosen level and role. */
+function beginCafe(n) {
+  const cf = talk.cf;
+  if (!CAFE_LV[cf.lv] || !CAFE_SITS[n - 1]) return;
+  clearTalk();
+  const c = CAFE_SITS[n - 1][cf.lv - 1];
+  Object.assign(cf, {
+    started: true, done: false, n, title: c[0], mission: c[1], phrases: c[2].split(' ／ '),
+    sold: cafeSoldOut(n, cf.lv), order: [], reg: {}, point: '', canPoint: n === 14 && cf.lv === 1,
+  });
+  cafeSeen(cf.lv, cf.role, n);
+  talkBar.reset(TALK_IDLE);
+  renderCafeCard();
+  renderCafeRegister();
+  renderTalkMode();
+  updateTalkAvailability();
+  if (cf.role === 'customer') {
+    const open = 'Hello! Are you ready to order?';
+    addAI({ text: open, ja: 'こんにちは!ご注文はお決まりですか?', hints: cafeFirstHints() });
+    sayTalk(open);
+  } else {
+    addNote('お客さんが来ました。あなた(店員)から英語であいさつして、注文を聞きましょう。');
+    talk.hints = ['Hello! Are you ready to order?', 'Hi! What would you like?'];
+    renderHints(false);
+  }
+  $('#cafeCard').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+function cafeFirstHints() {
+  const cf = talk.cf;
+  if (cf.canPoint) return ['This one, please.', 'Can I have this one, please?'];
+  if (cf.n === 15 && cf.lv === 1) return ['Just a moment, please.', 'Let me see...'];
+  if (cf.lv === 2 && cf.n !== 10 && cf.n !== 14) return [cf.phrases[0], 'Hello! I have a question about the menu.'];
+  return ['Hello! I’d like ~, please.', 'Can I have ~, please?'];
+}
+
+const cafeGroups = () => [...new Set(CAFE_MENU.map((x) => x.g))];
+function renderCafeCard() {
+  const cf = talk.cf, staff = cf.role === 'staff';
+  const tag = '<div class="cc-head"><span class="cc-lv">' + cafeLevelJa(cf.lv) + '</span><span class="cc-no">Situation ' + cf.n + '</span><span class="cc-role">あなたは' + CAFE_ROLES[cf.role].ja + '</span></div>';
+  const mission = '<h3>' + esc(cf.title) + '</h3><p><b>ミッション</b> ' + esc(cf.mission) + '</p>' +
+    '<p class="cc-phr"><b>使える表現</b> ' + cf.phrases.map((p) => '<span>' + esc(p) + '</span>').join('') + '</p>';
+  // The customer asks about ingredients in the conversation, so only the staff's menu shows them.
+  const menu = cafeGroups().map((g) => '<h4>' + esc(g) + '</h4><ul class="cc-menu">' + CAFE_MENU.filter((x) => x.g === g).map((x) =>
+    '<li><span class="cm-name">' + esc(x.en) + (staff && x.id === cf.sold ? ' <span class="tag miss">SOLD OUT</span>' : '') + (staff && x.tagJa ? ' <span class="tag warn">' + esc(x.tagJa) + '</span>' : '') +
+    (staff ? '<span class="cm-in">' + esc(x.ja) + '</span>' : '') + '</span><span class="cm-price">' + money(x.p) + '</span>' +
+    (cf.canPoint && !staff ? '<button type="button" class="mini" data-point="' + x.id + '" aria-pressed="' + (cf.point === x.id) + '">指さす</button>' : '') + '</li>').join('') + '</ul>').join('');
+  const tips = ['おすすめ・人気・量を聞かれたら、自由に答えてOK(理由もそえよう)。', 'メニューにないものは I’m sorry, we don’t have ~. と伝えよう。'];
+  if (cf.sold) tips.unshift('今日は ' + cafeItem(cf.sold).en + ' が品切れ。注文されたら I’m sorry. The ~ is sold out. と伝えよう。');
+  if (cf.n === 7 && cf.lv === 1) tips.unshift('注文をくり返すとき、わざと1つまちがえてみよう。お客さんが直してくれます。');
+  const pointing = cf.canPoint && !staff;
+  $('#cafeCard').innerHTML = tag + (staff
+    ? '<h3>お客さんの注文を受けて、会計までしよう</h3>' +
+      '<ol class="cc-flow"><li>Hello! Are you ready to order?</li><li>Anything else?</li><li>注文をくり返して確認</li><li>That’s ~, please.</li><li>Thank you. Enjoy your meal!</li></ol>' +
+      '<ul class="cc-tips">' + tips.map((t) => '<li>' + esc(t) + '</li>').join('') + '</ul>' +
+      '<details class="cc-more"><summary>メニューと材料を見る</summary>' + menu + '</details>' +
+      '<details class="cc-more"><summary>困ったとき: お客さんのカードを見る</summary>' + mission + '</details>'
+    : mission +
+      '<details class="cc-more"' + (pointing ? ' open' : '') + '><summary>メニューを見る</summary>' + (pointing ? '<p class="fine">注文する料理の「指さす」を押してから、This one, please. と言いましょう。</p>' : '') + menu + '</details>') +
+    '<div class="actions"><button type="button" class="mini" data-cafe="setup">レベル・役を選び直す</button></div>';
+}
+$('#cafeCard').addEventListener('click', (e) => {
+  const p = e.target.closest('[data-point]');
+  if (p) {
+    talk.cf.point = talk.cf.point === p.dataset.point ? '' : p.dataset.point;
+    $$('#cafeCard [data-point]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.point === talk.cf.point)));
+  } else if (e.target.closest('[data-cafe="setup"]')) startTalk(talk.scenario, false);
+});
+
+/* the staff's register: the learner keys in what the AI customer orders and reads out the total */
+function renderCafeRegister() {
+  const cf = talk.cf;
+  const order = CAFE_MENU.filter((x) => cf.reg[x.id]).map((x) => ({ id: x.id, qty: cf.reg[x.id] }));
+  $('#cafeRegTiles').innerHTML = CAFE_MENU.map((x) => '<button type="button" class="reg-tile" data-id="' + x.id + '"' + (x.id === cf.sold ? ' disabled' : '') + '>' +
+    '<span class="rt-name">' + esc(x.en) + '</span><span class="rt-price">' + (x.id === cf.sold ? 'SOLD OUT' : money(x.p)) + '</span>' + (cf.reg[x.id] ? '<span class="rt-n">' + cf.reg[x.id] + '</span>' : '') + '</button>').join('');
+  $('#cafeRegOrder').innerHTML = order.length
+    ? order.map((x) => '<li><span>' + esc(cafeItem(x.id).en) + ' × ' + x.qty + '</span><button type="button" class="mini" data-minus="' + x.id + '" aria-label="' + esc(cafeItem(x.id).en) + ' を1つ減らす">1つ減らす</button></li>').join('')
+    : '<li class="fine">注文された料理を押すと、ここに入ります。</li>';
+  $('#cafeRegTotal').textContent = money(cafeTotal(order));
+}
+$('#cafeReg').addEventListener('click', (e) => {
+  const add = e.target.closest('.reg-tile'), minus = e.target.closest('[data-minus]'), reg = talk.cf.reg;
+  if (add) reg[add.dataset.id] = Math.min(9, (reg[add.dataset.id] || 0) + 1);
+  else if (minus) reg[minus.dataset.minus] = Math.max(0, (reg[minus.dataset.minus] || 0) - 1);
+  else return;
+  renderCafeRegister();
+  const back = add && $('#cafeRegTiles [data-id="' + add.dataset.id + '"]');
+  if (back) back.focus({ preventScroll: true });
+});
+
+/* after a role play: swap roles on the same card (as in class), draw the next card, or choose again */
+$('#cafeNext').addEventListener('click', (e) => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  const cf = talk.cf;
+  if (b.dataset.next === 'swap') { cf.role = cf.role === 'customer' ? 'staff' : 'customer'; beginCafe(cf.n); }
+  else if (b.dataset.next === 'draw') beginCafe(cafeDraw(cf.lv, cf.role));
+  else startTalk(talk.scenario, false);
+});
+function renderCafeNext(show) {
+  const cf = talk.cf;
+  $('#cafeNext').hidden = !(show && cafeOn() && cf.started);
+  $('#cafeNextSwap').textContent = '役を交代して同じシチュエーション(次は' + CAFE_ROLES[cf.role === 'customer' ? 'staff' : 'customer'].ja + ')';
+}
+
+function cafeLine(t) {
+  return (t.role === 'ai' ? 'You: ' : 'Learner: ') + t.text + (t.point ? ' [pointing at ' + t.point + ' on the menu]' : '');
+}
+function cafePrompt(nTurns) {
+  const cf = talk.cf, L = CAFE_LV[cf.lv], staff = cafeAiIsStaff();
+  const note = (CAFE_NOTES[cf.n + '-' + cf.lv] || {})[staff ? 's' : 'c'];
+  const lastMe = [...talk.turns].reverse().find((t) => t.role === 'me');
+  const total = cafeTotal(cf.order);
+  return [
+    'You are role-playing with a Japanese high school student (the learner) who is practicing for a speaking performance test: ordering at Global Bites Cafe.',
+    staff ? 'The learner is the CUSTOMER. You are the STAFF MEMBER.' : 'The learner is the STAFF MEMBER. You are the CUSTOMER.',
+    '',
+    'MENU (US dollars) AND FACTS:',
+    ...CAFE_MENU.map((x) => '- ' + x.en + ' ' + money(x.p) + ' [' + x.g + ']: ' + x.fact),
+    'Garlic bread is cheaper than fries. Nothing else is on the menu.',
+    cf.sold ? 'Sold out today: ' + cafeItem(cf.sold).en + '.' : 'Nothing is sold out today.',
+    '',
+    "THE CUSTOMER'S SITUATION CARD (written in Japanese, level " + L.star + ' ' + L.name + '):',
+    'Situation: ' + cf.title,
+    'Mission: ' + cf.mission,
+    'Useful expressions on the card: ' + cf.phrases.join(' / '),
+    note ? 'How to run this situation: ' + note : '',
+    '',
+    'HOW TO PLAY YOUR ROLE:',
+    ...(staff ? [
+      '- Serve the customer in this order, one step per turn: take the order → "Anything else?" → repeat the order to confirm it → tell the total → take the money → say goodbye with "Thank you. Enjoy your meal!".',
+      '- Never tell the learner what is on their card and never do the mission for them (for example, do not mention an ingredient, an allergy or the budget before they do). Give them the chance to say it.',
+      '- If the learner orders a sold-out item, say "I\'m sorry. The ~ is sold out." and let them choose another one. If it is not on the menu, say "I\'m sorry, we don\'t have ~."',
+      '- If the learner told you about an allergy and then orders something unsafe, warn them kindly.',
+    ] : [
+      '- Carry out the mission on the card step by step, in a natural order, one thing per turn. Do not say everything at once and do not read the card aloud.',
+      '- Answer what the staff member asks. If their line is hard to understand, say "Sorry? Could you say that again?".',
+      '- If the staff member tells you a wrong price or total, or accepts a sold-out item, ask about it politely.',
+      '- When you hear the right total, pay ("Here you are.") and thank the staff member.',
+    ]),
+    '- Stay in your role. Reply in 1-2 short spoken sentences. ' + L.lang,
+    "- The learner's lines come from speech recognition: ignore punctuation, capitalization and recognition slips (for example \"1350\" or \"13 50\" means $13.50).",
+    '- If the learner writes Japanese or seems stuck, stay in your role and help with one very easy question.',
+    '',
+    'ORDER AND MONEY:',
+    '- "order": the whole order as it stands after your new line, with the exact menu names, including items ordered earlier and without cancelled, refused or sold-out items. Ideas that are only suggestions are not part of it. Use [] if nothing is ordered yet.',
+    '- Never calculate the total yourself. Whenever you, the Japanese translation or a hint says the total of the current order, write {TOTAL}; the app replaces it with the right amount. ' + (cf.n === 13 && cf.lv === 3 ? 'For the change from $20, write {CHANGE}. ' : '') + 'Write menu prices as they are, like $9.50.',
+    cf.order.length ? '- Order before your new line: ' + cafeOrderText(cf.order) + '. Its correct total is ' + money(total) + '.' : '- Nothing is ordered yet.',
+    '',
+    'CONVERSATION SO FAR:',
+    talk.turns.slice(-nTurns).map(cafeLine).join('\n'),
+    '',
+    "Now (1) check only the learner's last line: " + JSON.stringify(lastMe ? lastMe.text : '') + ', (2) update the order, and (3) write your next line.',
+    '- "feedback" is about the English: grammar mistakes or unnatural or impolite wording. Short natural answers like "Iced, please." are fine.' +
+      (staff ? '' : ' For a staff member, "Order, please.", "Wait.", "Finish?", "Nothing.", "Money, please." and "End." are unnatural: suggest "Are you ready to order?", "Just a moment, please.", "Is that all?", "I\'m sorry. It\'s sold out.", "That\'s ~, please." and "Thank you. Enjoy your meal!" instead.'),
+    '- "content_ja" is about the facts: ' + (staff
+      ? 'if the learner\'s line goes against their own card or the menu (for example over the budget, or an unsafe dish for their allergy), say so in one short Japanese sentence without giving the answer.'
+      : 'if the learner told a wrong price, total, ingredient or repeated the order wrong, or took an order for a sold-out item, say so in one short Japanese sentence.') + ' Otherwise an empty string.',
+    '- "hints": two different short lines that the learner (the ' + (staff ? 'customer' : 'staff member') + ') could say next to answer your new line.',
+    '- "done": true only if the total has been told, the learner has already said their thanks or goodbye, and your new line is the final goodbye. Otherwise false.',
+    'Reply with only this JSON:',
+    '{"feedback": {"ok": true or false, "better": "a corrected, more natural version of the learner\'s last line that keeps their meaning (empty string if ok is true)", "note_ja": "one short sentence in Japanese explaining the fix, or a short compliment if ok"}, "content_ja": "", "order": [{"item": "exact menu name", "qty": 1, "note": "hot, iced or no onion, if said"}], ' +
+      (cf.canPoint && !staff ? '"point": "exact menu name you are pointing at in this line, or an empty string", ' : '') +
+      '"reply": "your next line in English", "reply_ja": "natural Japanese translation of your line", "hints": ["...", "..."], "done": false}',
+  ].filter((x, i, a) => x !== '' || a[i - 1] !== '').join('\n');
+}
+
+/** Reads the AI's order list. Anything that is not on the menu is dropped; an unreadable list keeps the order as it was. */
+function cafeReadOrder(list, before) {
+  if (!Array.isArray(list)) return before;
+  const out = [];
+  list.forEach((x) => {
+    const name = String((x && (x.item || x.name)) || x || '').toLowerCase();
+    const m = CAFE_MENU.find((i) => i.en.toLowerCase() === name) || CAFE_MENU.find((i) => i.re.test(name));
+    if (!m) return;
+    const qty = Math.max(0, Math.min(9, Math.round(Number(x && x.qty != null ? x.qty : 1)) || 0));
+    if (!qty) return;
+    const note = String((x && x.note) || '').trim().slice(0, 20);
+    const same = out.find((o) => o.id === m.id && o.note === note);
+    if (same) same.qty = Math.min(9, same.qty + qty); else out.push({ id: m.id, qty, note });
+  });
+  return out;
+}
+/** Puts the amounts in: the app adds up the order, so a spoken total is always right. */
+function cafeFill(text, order) {
+  const total = cafeTotal(order), change = 20 - total;
+  let t = String(text || '').replace(/\$?\{\s*TOTAL\s*\}/gi, total ? money(total) : '...').replace(/\$?\{\s*CHANGE\s*\}/gi, total && change >= 0 ? money(change) : '...');
+  // A total written out by the AI in a plain "That's $12.00, please." is corrected too.
+  if (total > 0 && !/\{\s*TOTAL/i.test(text) && !/\b(with|if|would|add|adding)\b/i.test(t)) {
+    t = t.replace(/(\b(?:that[’']?s|that is|that[’']?ll be|that will be|total is|comes to)\s+)\$\d+(?:\.\d{1,2})?(?=\s*,?\s*(?:please|in total|altogether)\b)/gi, (_, a) => a + money(total));
+  }
+  return t;
+}
+
+/** The notes of a situation for a review: the same facts, without the placeholders and the orders meant for the role play. */
+function cafeFacts(n, lv, side) {
+  const t = CAFE_FACTS[n + '-' + lv] || (CAFE_NOTES[n + '-' + lv] || {})[side] || '';
+  return t.replace(/\{CHANGE\}/g, '$20 minus the total').replace(/\{TOTAL\}/g, 'the total').replace(/^IMPORTANT: /, '');
+}
+function cafeReviewPrompt(nTurns) {
+  const cf = talk.cf, L = CAFE_LV[cf.lv], staffLearner = cf.role === 'staff';
+  const note = cafeFacts(cf.n, cf.lv, 's');
+  return [
+    'You are an encouraging English teacher. A Japanese high school student (the learner) just practiced for a speaking performance test: a role play at Global Bites Cafe. The learner was the ' + (staffLearner ? 'STAFF MEMBER' : 'CUSTOMER') + '; an AI played the ' + (staffLearner ? 'customer' : 'staff member') + '.',
+    "The learner's lines come from speech recognition, so ignore punctuation, capitalization and obvious recognition slips (\"1350\" means $13.50).",
+    '',
+    "The customer's situation card (level " + L.star + ' ' + L.name + '): ' + cf.title + '. Mission: ' + cf.mission,
+    'Sold out: ' + (cf.sold ? cafeItem(cf.sold).en : 'nothing') + '.',
+    note ? 'Notes for this situation (facts about the menu and how the staff may play it): ' + note : '',
+    staffLearner ? 'The learner\'s task as the staff member: greet, take the order, ask "Anything else?", repeat the order, tell the right total and say goodbye, while dealing with the customer\'s conditions.' : '',
+    'Final order: ' + (cf.order.length ? cafeOrderText(cf.order) + ' = ' + money(cafeTotal(cf.order)) : 'none') + (cf.done ? '. The role play was finished.' : '. The learner stopped before the role play was finished.'),
+    '',
+    'Conversation:',
+    talk.turns.slice(-nTurns).map((t) => (t.role === 'ai' ? 'AI: ' : 'Learner: ') + t.text + (t.point ? ' [pointing at ' + t.point + ' on the menu]' : '')).join('\n'),
+    '',
+    'Grade the learner with the rubric of the test:',
+    ...Object.keys(CAFE_RUBRIC).map((k) => '- ' + k + ': ' + CAFE_RUBRIC[k].en),
+    'B is the goal for every student. Judge only from what the learner actually said.',
+    '',
+    'Reply with only this JSON (write every explanation in Japanese that high school students can read easily):',
+    '{"summary_ja": "2-3 sentences of overall feedback", "task": {"result": "good" or "partial" or "miss", "note_ja": "1-2 sentences on whether ' + (staffLearner ? 'the order was taken correctly to the end' : 'the mission was completed') + ' and what was missing"}, "rubric": [{"area": "express", "grade": "A" or "B" or "C", "comment_ja": "why, and one concrete thing to do to reach the next grade (if A, what was good)"}, {"area": "respond", "grade": "...", "comment_ja": "..."}, {"area": "keep", "grade": "...", "comment_ja": "..."}], "good_ja": ["something the learner did well"], "fixes": [{"said": "the learner\'s original line", "better": "a natural version", "why_ja": "short reason"}], "phrases": [{"en": "a useful phrase for the ' + (staffLearner ? 'staff member' : 'customer') + ' in this situation", "ja": "meaning"}]}',
+    'Give at most 2 items in good_ja, at most 4 fixes (only real problems, none if there are none), and exactly 3 phrases.',
+  ].filter((x, i, a) => x !== '' || a[i - 1] !== '').join('\n');
+}
+const CAFE_GRADE = { A: ['good', 'A'], B: ['goal', 'B 目標'], C: ['warn', 'C'] };
+function cafeReviewHtml(out) {
+  const task = out.task && typeof out.task === 'object' ? PAIR_TASK[out.task.result] : null;
+  const rows = (Array.isArray(out.rubric) ? out.rubric : []).filter((r) => r && CAFE_RUBRIC[r.area] && CAFE_GRADE[r.grade]);
+  return (task ? '<div><h4>ミッション: ' + esc(talk.cf.mission) + '</h4><span class="tag ' + task[0] + '">' + task[1] + '</span>' + (out.task.note_ja ? '<p class="fb-note">' + esc(out.task.note_ja) + '</p>' : '') + '</div>' : '') +
+    (rows.length ? '<div><h4>パフォーマンステストの観点で見ると</h4>' + rows.map((r) =>
+      '<div class="u-row"><span class="u-area">' + esc(CAFE_RUBRIC[r.area].ja) + '</span><span class="tag ' + CAFE_GRADE[r.grade][0] + '">' + CAFE_GRADE[r.grade][1] + '</span><span class="u-comment">' + esc(r.comment_ja || '') + '</span></div>').join('') +
+      '<p class="fine">AIが文字から見た練習用の目安です。発音と沈黙は見ていません。テストの評価は先生がします。</p></div>' : '');
+}
 
 /* ----- passage interview ----- */
 const ivText = $('#ivText');
@@ -2340,16 +2857,21 @@ function renderPlan() {
 
 // passage scenario: setup (choose or paste the passage) → interview; other scenarios: chat only
 function renderTalkMode() {
-  const p = !!talk.scenario.passage, iv = talk.iv;
-  const setup = p && !iv.started;
-  $('#ivSetup').hidden = !setup;
+  const p = !!talk.scenario.passage, iv = talk.iv, cafe = cafeOn(), cf = talk.cf;
+  const setup = (p && !iv.started) || (cafe && !cf.started);
+  $('#ivSetup').hidden = !p || iv.started;
+  $('#cafeSetup').hidden = !cafe || cf.started;
+  $('#cafeCard').hidden = !cafe || !cf.started;
+  $('#cafeReg').hidden = !cafe || !cf.started || cf.role !== 'staff';
+  renderCafeNext(false);
+  if (cafe && !cf.started) renderCafeSetup();
   $('#ivPlan').hidden = !p;
   $('#ivPassage').hidden = !p || !iv.started;
   chat.hidden = setup;
   $('#talkAnswer').hidden = setup;
   $('#talkActions').hidden = setup;
   if (p) renderPlan();
-  if (setup) { renderIvPick(); updateIvCount(); }
+  if (p && setup) { renderIvPick(); updateIvCount(); }
   renderLevelDesc();
 }
 
@@ -2393,6 +2915,17 @@ function onInterviewLevelChange() {
   else renderPlan();
 }
 
+/** Stops whatever is running in this tab and empties the conversation. */
+function clearTalk() {
+  if (talk.ctl) { talk.ctl.abort(); talk.ctl = null; }
+  if (reviewCtl) { reviewCtl.abort(); reviewCtl = null; }
+  TTS.stop();
+  talk.busy = false; talkBar.setBusy(false);
+  talk.turns = []; talk.hints = []; talk.look = '';
+  chat.innerHTML = '';
+  $('#review').hidden = true;
+}
+
 function startTalk(sc, speak) {
   if (talk.ctl) { talk.ctl.abort(); talk.ctl = null; }
   if (reviewCtl) { reviewCtl.abort(); reviewCtl = null; }
@@ -2401,16 +2934,19 @@ function startTalk(sc, speak) {
   chat.innerHTML = '';
   $('#review').hidden = true;
   resetInterview();
+  Object.assign(talk.cf, { started: false, done: false });
   renderScenarioChips();
   talkBar.reset(TALK_IDLE);
   renderTalkMode();
   updateTalkAvailability();
+  if (sc.cafe) { TTS.stop(); renderHints(false); return; }
   if (sc.passage) { renderHints(false); return; }
   addAI({ text: sc.opener, ja: sc.openerJa, hints: sc.hints });
   if (speak) TTS.speak(sc.opener);
 }
 $('#talkRestart').addEventListener('click', () => {
   if (talk.scenario.passage && talk.iv.started) beginInterview();
+  else if (cafeOn() && talk.cf.started) beginCafe(talk.cf.n);
   else startTalk(talk.scenario, true);
 });
 
@@ -2422,9 +2958,11 @@ function updateTalkAvailability() {
     $('#talkAiOffText').textContent = 'AI会話には GAS の接続が必要です。設定で GAS の URL と合言葉を入れると、AI が相手役になって返事と添削をします。音読・シャドーイングと瞬間英作文は、接続しなくても使えます。';
   }
   const ivIdle = !!talk.scenario.passage && (!talk.iv.started || talk.iv.done);
-  talkBar.setDisabled(off || ivIdle);
+  const cafeIdle = cafeOn() && (!talk.cf.started || talk.cf.done);
+  talkBar.setDisabled(off || ivIdle || cafeIdle);
   $('#reviewBtn').disabled = off;
   $('#ivStart').disabled = off;
+  $('#cafeStart').disabled = off || !talk.cf.lv;
 }
 
 /** GAS refuses prompts over 20,000 characters, so drop the oldest turns until the prompt fits. */
@@ -2533,11 +3071,16 @@ function onTalkSubmit(text, meta) {
   if (talk.busy) return;
   const passage = !!talk.scenario.passage;
   if (passage && (!talk.iv.started || talk.iv.done)) return;
+  const cafe = cafeOn(), cf = talk.cf;
+  if (cafe && (!cf.started || cf.done)) return;
   $('#review').hidden = true;
-  const el = addMe(text, meta);
+  const point = cafe && cf.point ? cafeItem(cf.point).en : '';
+  const el = addMe(text, Object.assign({}, meta, { point }));
   const turn = { role: 'me', text };
+  if (point) { turn.point = point; cf.point = ''; $$('#cafeCard [data-point]').forEach((b) => b.setAttribute('aria-pressed', 'false')); }
   if (passage) turn.stage = talk.iv.plan[talk.iv.pos];
-  el._entry = { mode: 'talk', item: passage ? ivItemLabel(turn.stage) : talk.scenario.name, text, input: meta.typed ? 'keyboard' : 'voice', wpm: wpmOf(text, meta.speechMs) };
+  el._entry = { mode: 'talk', item: passage ? ivItemLabel(turn.stage) : cafe ? cafeItemLabel() : talk.scenario.name, text, input: meta.typed ? 'keyboard' : 'voice', wpm: wpmOf(text, meta.speechMs) };
+  if (cafe) el._entry.level = CAFE_LV[cf.lv].key;
   talk.turns.push(turn);
   renderHints(false);
   requestReply(el);
@@ -2551,13 +3094,14 @@ async function requestReply(meEl) {
   const ctl = new AbortController();
   talk.ctl = ctl;
   try {
-    const prompt = passage ? fitPrompt(interviewPrompt, 16) : talkPrompt();
+    const prompt = passage ? fitPrompt(interviewPrompt, 16) : cafeOn() ? fitPrompt(cafePrompt, 24) : talkPrompt();
     const out = await aiJSON(prompt, { tier: 'quick', signal: ctl.signal });
     if (talk.ctl !== ctl) return;
     typing.remove();
     const reply = String((out && out.reply) || '').trim();
     if (!reply) throw { code: 'invalid_json' };
     const hints = Array.isArray(out.hints) ? out.hints.filter(Boolean).slice(0, 3).map(String) : [];
+    if (cafeOn()) { onCafeReply(meEl, out, reply, hints); return; }
     if (!passage) {
       renderFeedback(meEl, out.feedback);
       logTalkTurn(meEl, out);
@@ -2600,6 +3144,24 @@ async function requestReply(meEl) {
   } finally {
     if (talk.ctl === ctl) { talk.ctl = null; talk.busy = false; talkBar.setBusy(false); }
   }
+}
+
+function onCafeReply(meEl, out, reply, hints) {
+  const cf = talk.cf;
+  renderFeedback(meEl, out.feedback, null, null, String(out.content_ja || '').trim());
+  logTalkTurn(meEl, out);
+  cf.order = cafeReadOrder(out.order, cf.order);
+  const fill = (t) => cafeFill(t, cf.order);
+  const line = fill(reply);
+  const p = cf.canPoint && cf.role === 'staff' && out.point ? CAFE_MENU.find((i) => i.re.test(String(out.point).toLowerCase())) : null;
+  cf.done = out.done === true && cf.order.length > 0 && talk.turns.filter((t) => t.role === 'me').length >= 2;
+  addAI({ text: line, ja: fill(out.reply_ja), hints: cf.done ? [] : hints.map(fill), point: p ? p.en : '' });
+  sayTalk(line);
+  if (!cf.done) { talkBar.setLive('マイクを押して返事をしましょう。', 'idle'); return; }
+  addNote('注文のやりとりは、ここまでです。「終了してふりかえり」を押すと、ミッションの達成度とテストの観点ごとのふりかえりが見られます。');
+  updateTalkAvailability();
+  renderCafeNext(true);
+  talkBar.setLive('やりとりは終わりました。もう一度やるときは「最初からやり直す」を押します。', 'idle');
 }
 
 let reviewCtl = null;
@@ -2645,10 +3207,12 @@ async function reviewTalk() {
   if (reviewCtl) reviewCtl.abort();
   const ctl = new AbortController(); reviewCtl = ctl;
   talkBar.abort(); TTS.stop();
+  renderCafeNext(true);
   box.innerHTML = '<p class="fine">' + (passage ? 'インタビュー全体' : '会話全体') + 'をふりかえっています…(30秒ほどかかることがあります)</p>';
   $('#reviewBtn').disabled = true;
   let prompt;
   if (passage) prompt = fitPrompt(interviewReviewPrompt, 32);
+  else if (cafeOn()) prompt = fitPrompt(cafeReviewPrompt, 40);
   else {
     const lv = LEVELS[settings.level];
     const transcript = talk.turns.slice(-30).map((t) => (t.role === 'ai' ? 'Partner: ' : 'Learner: ') + t.text).join('\n');
@@ -2686,7 +3250,8 @@ function renderReview(out) {
   const fixes = Array.isArray(out.fixes) ? out.fixes.filter((f) => f && f.better) : [];
   const phrases = Array.isArray(out.phrases) ? out.phrases.filter((p) => p && p.en) : [];
   const und = passage && Array.isArray(out.understanding) ? out.understanding.filter((u) => u && IV_STAGES[u.area]) : [];
-  const levelJa = LEVELS[passage ? talk.iv.level : settings.level].ja;
+  const cafe = cafeOn(), cf = talk.cf;
+  const levelJa = cafe ? cafeLevelJa(cf.lv) + ' · Situation ' + cf.n + ' ' + cf.title + ' · ' + CAFE_ROLES[cf.role].ja : LEVELS[passage ? talk.iv.level : settings.level].ja;
   box.innerHTML =
     '<span class="eyebrow">ふりかえり · ' + esc(talk.scenario.name) + ' · ' + esc(levelJa) + (passage && talk.iv.title ? ' · ' + esc(talk.iv.title) : '') + '</span>' +
     '<h3>' + esc(out.summary_ja || 'おつかれさまでした。') + '</h3>' +
@@ -2694,13 +3259,14 @@ function renderReview(out) {
       const r = RATING[Math.round(Number(u.rating))] || RATING[2];
       return '<div class="u-row"><span class="u-area">' + esc(IV_STAGES[u.area].area) + '</span><span class="tag ' + r[2] + '">' + r[0] + ' ' + r[1] + '</span><span class="u-comment">' + esc(u.comment_ja || '') + '</span></div>';
     }).join('') + '</div>' : '') +
+    (cafe ? cafeReviewHtml(out) : '') +
     (good.length ? '<div><h4>よかったところ</h4><ul>' + good.map((g) => '<li>' + esc(g) + '</li>').join('') + '</ul></div>' : '') +
     (fixes.length ? '<div><h4>言い直すともっと自然になる文</h4>' + fixes.map((f) =>
       '<div class="fix"><span class="said">' + esc(f.said) + '</span><span class="better">' + esc(f.better) + '</span><span class="fb-note">' + esc(f.why_ja || '') + '</span></div>').join('') + '</div>'
       : '<div><h4>言い直しが必要な文</h4><p class="fb-note">大きな間違いはありませんでした。</p></div>') +
     (phrases.length ? '<div><h4>' + (passage ? '答えるときに使える表現' : 'このシーンで使えるフレーズ') + '</h4>' + phrases.map((p, i) =>
       '<div class="phrase"><div><div class="en">' + esc(p.en) + '</div><div class="ja">' + esc(p.ja || '') + '</div></div><button type="button" class="mini" data-i="' + i + '">' + ICON.play + '聞く</button></div>').join('') + '</div>' : '');
-  $$('.phrase .mini', box).forEach((b) => b.addEventListener('click', () => TTS.speak(phrases[Number(b.dataset.i)].en)));
+  $$('.phrase .mini', box).forEach((b) => b.addEventListener('click', () => sayTalk(phrases[Number(b.dataset.i)].en)));
   box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
 
@@ -3743,10 +4309,7 @@ $('#quickNext').addEventListener('click', () => { const n = quickItems().length;
 const PAIR_MAX_SEC = 6 * 60;
 const PAIR_MENU = [
   'Menu at Global Bites Cafe (US dollars):',
-  '- Mains: Classic Cheeseburger $9.50 (beef patty, cheddar, lettuce, tomato, onion; can be made with no onion), Spicy Seafood Pasta $11.00 (shrimp and squid, spicy tomato sauce), Healthy Garden Salad $7.00 (mixed greens, cherry tomatoes, cucumbers, light vinaigrette), Chicken Caesar Wrap $8.50 (grilled chicken, romaine lettuce, parmesan, Caesar dressing).',
-  '- Sides: Crispy French Fries $4.00, Garlic Bread $3.50 (toasted baguette with garlic herb butter).',
-  '- Drinks: Fresh Orange Juice $3.50, Iced Green Tea $3.00 (unsweetened), Coffee $3.50 (hot or iced).',
-  '- Desserts: New York Cheesecake $5.00, Warm Chocolate Brownie $4.50 (baked with walnuts).',
+  ...CAFE_MENU.map((x) => '- ' + x.en + ' ' + money(x.p) + ' [' + x.g + ']: ' + x.fact),
   'In the role play a dish may be sold out, and some customers have a budget of $15.',
 ].join('\n');
 const PAIR_SCENES = [
@@ -3767,12 +4330,16 @@ const PAIR_SCENES = [
 const canRecordAudio = () => !micHard && !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia) && typeof window.MediaRecorder === 'function';
 const mmss = (s) => { s = Math.max(0, Math.floor(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 const pad2 = (n) => String(n).padStart(2, '0');
-/* Situation cards of the café unit (customer side): level 1-3 → cards ①-⑩ as [situation, mission, steps] */
-const PAIR_CARDS = {"1":[["おなかがペコペコ。しっかり食べたい。","メイン1品と飲み物1品を、ていねいに注文しよう！",["メニューから「メイン1品」と「飲み物1品」を選ぶ。","店員に聞かれたら、英語で注文する。","店員の確認を聞いて、お礼を言う。"]],["甘いものが食べたい。","デザート1品と飲み物1品を、ていねいに注文しよう！",["メニューから「デザート1品」と「飲み物1品」を選ぶ。","店員に聞かれたら、英語で注文する。","店員の確認を聞いて、お礼を言う。"]],["暑い日で、のどがかわいている。","冷たい飲み物1品とサイド1品を、ていねいに注文しよう！",["メニューから「冷たい飲み物1品」と「サイド1品」を選ぶ。","店員に聞かれたら、英語で注文する。","店員の確認を聞いて、お礼を言う。"]],["朝から何も食べていない。コーヒーが大好き。","メイン1品とコーヒーを注文し、ホットかアイスかも伝えよう！",["メニューから「メイン1品」を選び、コーヒーはホットかアイスか決める。","店員に聞かれたら、英語で注文する。","「Hot or iced?」と聞かれたら答え、お礼を言う。聞かれなければ自分から言う。"]],["部活のあと、友だちと2人で来た。のどがかわいている。","同じ飲み物を2つと、サイド1品を、ていねいに注文しよう！",["メニューから「2人で飲む飲み物」と「サイド1品」を選ぶ。","店員に聞かれたら、数を言って注文する。","店員の確認を聞いて、お礼を言う。"]],["最近、野菜をあまり食べていない。","ヘルシーなメイン1品と飲み物1品を、ていねいに注文しよう！",["メニューから「ヘルシーなメイン1品」と「飲み物1品」を選ぶ。","店員に聞かれたら、英語で注文する。","「Anything else?」に答えてお礼を言う（聞かれなければ自分から）。"]],["おなかがすいている。食後に甘いものも食べたい。","メイン1品とデザート1品を注文し、店員の確認をよく聞こう！",["メニューから「メイン1品」と「デザート1品」を選ぶ。","店員に聞かれたら、英語で注文する。","店員の確認をよく聞き、合っていればお礼、ちがっていれば直す。"]],["友だちに「オレンジジュースとブラウニーを買ってきて」と頼まれた。","頼まれた2品を、まちがえずにていねいに注文しよう！",["頼まれたもの（オレンジジュースとブラウニー）を、メニューで確かめる。","店員に聞かれたら、Can I have ~? で注文する。","店員の確認を聞いて、お礼を言う。"]],["お店がにぎやかで、店員の声が聞こえにくい。","聞き取れなかったら聞き返して、注文を最後まで終えよう！",["メニューから「メイン1品」と「飲み物1品」を選び、英語で注文する。","合計金額を聞いたら、もう一度言ってもらう。","金額が分かったら、お礼を言う。"]],["初めて来た店。どれがおいしいか分からない。","店員におすすめを聞いて、その料理と飲み物を注文しよう！",["店員に聞かれたら、おすすめを聞く。","すすめられた料理と、飲み物1品を注文する。","合計金額を聞いて、お金をわたし、お礼を言う。"]]],"2":[["シーフード（seafood）のアレルギーがある。","シーフードが入っていないか確かめてから注文しよう！",["注文する前に、シーフードが入っているか質問する。","アレルギーを伝えて、メイン1品と飲み物1品を注文する。","合計金額を聞いて、お礼を言う。"]],["玉ねぎ（onion）が苦手。何を食べるか決めていない。","おすすめを聞いて、玉ねぎ抜きで注文しよう！",["店員に、おすすめを聞く。","おすすめを玉ねぎ抜きで注文し、飲み物も1品頼む。","合計金額を聞いて、お礼を言う。"]],["ナッツ（nuts）のアレルギーがある。デザートが食べたい。","ナッツが入っていないか確かめてから、デザートを注文しよう！",["注文する前に、デザートにナッツが入っているか質問する。","アレルギーを伝えて、デザート1品と飲み物1品を注文する。","合計金額を聞いて、お礼を言う。"]],["チーズ（cheese）が苦手。Chicken Caesar Wrap が気になる。","チーズが入っているか確かめて、自分に合う料理を注文しよう！",["注文する前に、ラップにチーズが入っているか質問する。","苦手なものを伝えて、チーズの入っていないメインと飲み物を注文する。","合計金額を聞いて、お礼を言う。"]],["辛いもの（spicy food）が苦手。でも、パスタが好き。","どれくらい辛いか確かめて、自分に合う料理を注文しよう！",["注文する前に、パスタがどれくらい辛いか質問する。","辛いなら、ほかのメインを選んで、飲み物も1品注文する。","合計金額を聞いて、お礼を言う。"]],["デザートを1つ食べたい。チーズケーキとブラウニーで迷っている。","どちらがおすすめか聞いて、1つ選んで注文しよう！",["どちらがおすすめか質問する（A は上げて、B は下げて読む）。","店員の答えを聞いて、デザート1品と飲み物1品を注文する。","合計金額を聞いて、お礼を言う。"]],["甘い飲み物（sweet drinks）が苦手。","甘くない飲み物か確かめてから、メインと一緒に注文しよう！",["注文する前に、飲み物が甘いかどうか質問する。","甘くない飲み物と、メイン1品を注文する。","合計金額を聞いて、お礼を言う。"]],["トマト（tomato）が苦手。サラダが気になっている。","トマトが入っているか確かめて、自分に合う料理を注文しよう！",["注文する前に、サラダにトマトが入っているか質問する。","入っていたら、トマトのないメインを聞いて、飲み物と注文する。","合計金額を聞いて、お礼を言う。"]],["サイドを1つ食べたい。できるだけ安いほうがいい。","どちらが安いか質問して、選んだサイドと飲み物を注文しよう！",["ポテトとガーリックパンのどちらが安いか質問する。","安いほうのサイドと、飲み物1品を注文する。","合計金額を聞いて、お礼を言う。"]],["3品頼みたいが、全部食べられるか少し心配。","注文したあとでデザートを取り消し、新しい合計を確認しよう！",["メイン・飲み物・デザートを1品ずつ注文する。","店員の確認を聞いたら、デザートを取り消す。","新しい合計金額を聞いて、お礼を言う。"]]],"3":[["Spicy Seafood Pasta が食べたくて来た。予算は $15。","品切れに対応して、理由をつけてほかの料理を注文しよう！",["Spicy Seafood Pasta を注文する。店員に「品切れ」と言われる。","ほかの料理を選び、理由を1文そえる。","合計が $15 以内になるように1品足して、金額を確認する。"]],["おこづかいが少なくて、予算は $15 だけ。","メイン・サイド・飲み物を、予算内で注文しよう！",["メイン・サイド・飲み物を1品ずつ注文する。","合計金額を聞く。","$15 を超えていたら、1品やめて理由を言う。超えていなければ、お礼を言う。"]],["友だちと2人で来た。友だちはシーフードのアレルギー。","友だちの分も注文し、最後に注文を1つ変えよう！",["自分と友だちの料理を注文する。","友だちのアレルギーを伝えて、入っていないか確かめる。","店員が復唱したら、自分の料理を変えて理由を言う。"]],["友だちの誕生日。2人分のデザートと飲み物を、予算 $15 でごちそうしたい。","数を言って注文し、予算に合うように変えて、理由もそえよう！",["デザートと飲み物を、2つずつ注文する。","合計を聞き、$15 を超えていたら、安いものに変える。","理由を言って、最後にお礼を言う。"]],["最初は飲み物だけのつもり。予算は $15。","途中で注文を追加し、予算に合わせて決めよう！理由もそえる。",["まず、飲み物だけを注文する。","店員が復唱したら、料理を1品追加して、理由を言う。","デザートも頼めるか聞き、$15 を超えるならやめて、お礼を言う。"]],["お肉（meat）を食べない。とてもおなかがすいている。予算は $15。","肉なしの料理を聞いて、予算内で注文しよう！理由もそえる。",["肉が入っていない料理を、店員に聞く。","その料理とサイドを注文し、理由をそえる。","もう1品足しても $15 以内か聞いて、決める。"]],["健康のため、油っこいもの（greasy food）をひかえている。","おすすめが合わなければ、理由をつけて断り、別の料理を選ぼう！",["店員に、今日のおすすめを聞く。","合わなければ、理由をつけてていねいに断り、別の料理を選ぶ。","飲み物も1品足して、合計を確認する。"]],["友だちと2人で来た。お金は2人で $15 しかない。","シェアできるものを相談して、2人分を予算内で注文しよう！",["予算を伝えて、2人でシェアできるものを店員に相談する。","サイドと飲み物を、2人分になるように注文する。","合計を確認し、予算内ならお礼、超えていたら1品変える。"]],["初めて来た店。サラダとラップのどちらにするか決められない。","2つの料理のちがいを質問して比べ、理由をつけて注文しよう！",["2つの料理に、それぞれ何が入っているか質問する。","答えを聞いて1つ選び、理由をそえて注文する。","飲み物も1品頼んで、合計を確認する。"]],["先週も来店して、Chicken Caesar Wrap がとてもおいしかった。","前回の感想を伝えて同じ料理を頼み、新しいサイドにも挑戦しよう！",["前回食べた料理と、その感想を店員に伝える。","同じ料理を注文し、おすすめのサイドを聞く。","すすめられたサイドも頼んで、合計を確認する。"]]]};
-const CARD_NUM = ['①', '②', '③', '④', '⑤', '⑥', '⑦', '⑧', '⑨', '⑩'];
+/* Level → Situation 1-20 as [situation in detail, steps]. 1-10 are the printed cards; 11-20 were written from the slides. Title, mission and expressions come from CAFE_SITS. */
+const CARD_DETAIL = {"1":[["おなかがペコペコ。しっかり食べたい。",["メニューから「メイン1品」と「飲み物1品」を選ぶ。","店員に聞かれたら、英語で注文する。","店員の確認を聞いて、お礼を言う。"]],["甘いものが食べたい。",["メニューから「デザート1品」と「飲み物1品」を選ぶ。","店員に聞かれたら、英語で注文する。","店員の確認を聞いて、お礼を言う。"]],["暑い日で、のどがかわいている。",["メニューから「冷たい飲み物1品」と「サイド1品」を選ぶ。","店員に聞かれたら、英語で注文する。","店員の確認を聞いて、お礼を言う。"]],["朝から何も食べていない。コーヒーが大好き。",["メニューから「メイン1品」を選び、コーヒーはホットかアイスか決める。","店員に聞かれたら、英語で注文する。","「Hot or iced?」と聞かれたら答え、お礼を言う。聞かれなければ自分から言う。"]],["部活のあと、友だちと2人で来た。のどがかわいている。",["メニューから「2人で飲む飲み物」と「サイド1品」を選ぶ。","店員に聞かれたら、数を言って注文する。","店員の確認を聞いて、お礼を言う。"]],["最近、野菜をあまり食べていない。",["メニューから「ヘルシーなメイン1品」と「飲み物1品」を選ぶ。","店員に聞かれたら、英語で注文する。","「Anything else?」に答えてお礼を言う（聞かれなければ自分から）。"]],["おなかがすいている。食後に甘いものも食べたい。",["メニューから「メイン1品」と「デザート1品」を選ぶ。","店員に聞かれたら、英語で注文する。","店員の確認をよく聞き、合っていればお礼、ちがっていれば直す。"]],["友だちに「オレンジジュースとブラウニーを買ってきて」と頼まれた。",["頼まれたもの（オレンジジュースとブラウニー）を、メニューで確かめる。","店員に聞かれたら、Can I have ~? で注文する。","店員の確認を聞いて、お礼を言う。"]],["お店がにぎやかで、店員の声が聞こえにくい。",["メニューから「メイン1品」と「飲み物1品」を選び、英語で注文する。","合計金額を聞いたら、もう一度言ってもらう。","金額が分かったら、お礼を言う。"]],["初めて来た店。どれがおいしいか分からない。",["店員に聞かれたら、おすすめを聞く。","すすめられた料理と、飲み物1品を注文する。","合計金額を聞いて、お金をわたし、お礼を言う。"]],["値段が気になる。注文する前に確かめたい。",["メニューから、食べたい「メイン1品」を選ぶ。","店員に、そのメインの値段を質問する。","答えを聞いて、そのメインと飲み物1品を注文し、お礼を言う。"]],["おなかがすいている。メインもサイドも飲み物もほしい。",["メニューから「メイン」「サイド」「飲み物」を1品ずつ選ぶ。","店員に聞かれたら、3品を一度に注文する（and は最後の1品の前に入れる）。","店員の確認を聞いて、お礼を言う。"]],["姉と2人で来た。2人の飲みたいものがちがう。",["メニューから「ちがう飲み物を2つ」と「サイド1品」を選ぶ。","店員に聞かれたら、One ~ and one ~ で数を言って注文する。","店員の確認を聞いて、お礼を言う。"]],["食べたい料理があるが、名前の読み方が分からない。",["メニューから「食べたい料理1品」と「飲み物1品」を選ぶ。","メニューを指さして This one, please. と言い、飲み物も注文する。","店員の確認を聞いて、お礼を言う。"]],["何を注文するか、まだ決まっていない。",["「Are you ready to order?」と聞かれたら、Just a moment, please. と答える。","少し考えて、メニューから注文するものを選ぶ。","決まったら英語で注文し、お礼を言う。"]],["1品だけのつもりだったが、もう1品ほしくなった。",["まず、1品を注文する。","「Anything else?」に Yes と答えて、もう1品足す（聞かれなければ自分から）。","店員の確認を聞いて、お礼を言う。"]],["少しだけおなかがすいている。飲み物はいらない。",["メニューから「サイド1品」を選ぶ。","店員に聞かれたら、サイドを1つだけ注文する。","飲み物をすすめられたら No, thank you. と断り、最後にお礼を言う。"]],["しっかり食べて、デザートも楽しみたい。",["メニューから「メイン」「デザート」「飲み物」を1品ずつ選ぶ。","店員に聞かれたら、3品を英語で注文する。","店員の確認をよく聞き、合っていれば Yes, that’s right. と答えて、お礼を言う。"]],["好きな味や食べ物がある。それに合うデザートを食べたい。",["自分の好きなものに合う「デザート1品」と、「飲み物1品」を選ぶ。","I like ~. で好きなものを伝えてから、注文する。","店員の確認を聞いて、お礼を言う。"]],["気持ちのよいあいさつで始めて、終わりたい。",["自分から Hello! とあいさつする。","メニューから選んだものを、英語で注文する。","最後に Thank you. Have a nice day! と言って終える。"]]],"2":[["シーフード（seafood）のアレルギーがある。",["注文する前に、シーフードが入っているか質問する。","アレルギーを伝えて、メイン1品と飲み物1品を注文する。","合計金額を聞いて、お礼を言う。"]],["玉ねぎ（onion）が苦手。何を食べるか決めていない。",["店員に、おすすめを聞く。","おすすめを玉ねぎ抜きで注文し、飲み物も1品頼む。","合計金額を聞いて、お礼を言う。"]],["ナッツ（nuts）のアレルギーがある。デザートが食べたい。",["注文する前に、デザートにナッツが入っているか質問する。","アレルギーを伝えて、デザート1品と飲み物1品を注文する。","合計金額を聞いて、お礼を言う。"]],["チーズ（cheese）が苦手。Chicken Caesar Wrap が気になる。",["注文する前に、ラップにチーズが入っているか質問する。","苦手なものを伝えて、チーズの入っていないメインと飲み物を注文する。","合計金額を聞いて、お礼を言う。"]],["辛いもの（spicy food）が苦手。でも、パスタが好き。",["注文する前に、パスタがどれくらい辛いか質問する。","辛いなら、ほかのメインを選んで、飲み物も1品注文する。","合計金額を聞いて、お礼を言う。"]],["デザートを1つ食べたい。チーズケーキとブラウニーで迷っている。",["どちらがおすすめか質問する（A は上げて、B は下げて読む）。","店員の答えを聞いて、デザート1品と飲み物1品を注文する。","合計金額を聞いて、お礼を言う。"]],["甘い飲み物（sweet drinks）が苦手。",["注文する前に、飲み物が甘いかどうか質問する。","甘くない飲み物と、メイン1品を注文する。","合計金額を聞いて、お礼を言う。"]],["トマト（tomato）が苦手。サラダが気になっている。",["注文する前に、サラダにトマトが入っているか質問する。","入っていたら、トマトのないメインを聞いて、飲み物と注文する。","合計金額を聞いて、お礼を言う。"]],["サイドを1つ食べたい。できるだけ安いほうがいい。",["ポテトとガーリックパンのどちらが安いか質問する。","安いほうのサイドと、飲み物1品を注文する。","合計金額を聞いて、お礼を言う。"]],["3品頼みたいが、全部食べられるか少し心配。",["メイン・飲み物・デザートを1品ずつ注文する。","店員の確認を聞いたら、デザートを取り消す。","新しい合計金額を聞いて、お礼を言う。"]],["この店でいちばん人気の料理を食べてみたい。",["いちばん人気のメインは何か質問する。","その料理と、飲み物1品を注文する。","合計金額を聞いて、お礼を言う。"]],["健康に気をつけている。気になる料理が2つある。",["メニューから、気になる料理を2つ選ぶ。","どちらがヘルシーか質問し、答えを聞いて1つ選んで注文する。","合計金額を聞いて、お礼を言う。"]],["メニューにない飲み物（コーラなど）が飲みたい。",["飲みたいものがあるか質問する。","「ない」と言われたら、メニューから代わりの飲み物を選んで注文する。","合計金額を聞いて、お礼を言う。"]],["注文したあとで、ちがう飲み物が飲みたくなった。",["料理1品と飲み物1品を注文する。","店員の確認を聞いたら、飲み物を別のものに変える。","合計金額を聞いて、お礼を言う。"]],["カフェイン（caffeine）が苦手。",["注文する前に、飲み物にカフェインが入っているか質問する。","答えを聞いて、カフェインの入っていない飲み物を選んで注文する。","合計金額を聞いて、お礼を言う。"]],["寒い日。温かいデザート（warm dessert）が食べたい。",["温かいデザートがあるか質問する。","店員の答えを聞いて、そのデザートを注文する。","合計金額を聞いて、お礼を言う。"]],["何を食べるか決めていない。おすすめの理由も知りたい。",["店員に、おすすめを聞く。","Why? と理由をたずね、答えを聞いてから注文する。","合計金額を聞いて、お礼を言う。"]],["食べたい料理は決まっている。どの飲み物が合うか分からない。",["メニューから「料理1品」を選ぶ。","その料理に合う飲み物を質問し、料理と一緒に注文する。","合計金額を聞いて、お礼を言う。"]],["辛いもの（spicy food）が大好き。",["辛い料理があるか質問する。","店員の答えを聞いて、その料理を注文する。","合計金額を聞いて、お礼を言う。"]],["デザートが食べたい。店員の好みも聞いてみたい。",["店員の好きなデザートを質問する。","答えを聞いて、そのデザートを注文する。","合計金額を聞いて、お礼を言う。"]]],"3":[["Spicy Seafood Pasta が食べたくて来た。予算は $15。",["Spicy Seafood Pasta を注文する。店員に「品切れ」と言われる。","ほかの料理を選び、理由を1文そえる。","合計が $15 以内になるように1品足して、金額を確認する。"]],["おこづかいが少なくて、予算は $15 だけ。",["メイン・サイド・飲み物を1品ずつ注文する。","合計金額を聞く。","$15 を超えていたら、1品やめて理由を言う。超えていなければ、お礼を言う。"]],["友だちと2人で来た。友だちはシーフードのアレルギー。",["自分と友だちの料理を注文する。","友だちのアレルギーを伝えて、入っていないか確かめる。","店員が復唱したら、自分の料理を変えて理由を言う。"]],["友だちの誕生日。2人分のデザートと飲み物を、予算 $15 でごちそうしたい。",["デザートと飲み物を、2つずつ注文する。","合計を聞き、$15 を超えていたら、安いものに変える。","理由を言って、最後にお礼を言う。"]],["最初は飲み物だけのつもり。予算は $15。",["まず、飲み物だけを注文する。","店員が復唱したら、料理を1品追加して、理由を言う。","デザートも頼めるか聞き、$15 を超えるならやめて、お礼を言う。"]],["お肉（meat）を食べない。とてもおなかがすいている。予算は $15。",["肉が入っていない料理を、店員に聞く。","その料理とサイドを注文し、理由をそえる。","もう1品足しても $15 以内か聞いて、決める。"]],["健康のため、油っこいもの（greasy food）をひかえている。",["店員に、今日のおすすめを聞く。","合わなければ、理由をつけてていねいに断り、別の料理を選ぶ。","飲み物も1品足して、合計を確認する。"]],["友だちと2人で来た。お金は2人で $15 しかない。",["予算を伝えて、2人でシェアできるものを店員に相談する。","サイドと飲み物を、2人分になるように注文する。","合計を確認し、予算内ならお礼、超えていたら1品変える。"]],["初めて来た店。サラダとラップのどちらにするか決められない。",["2つの料理に、それぞれ何が入っているか質問する。","答えを聞いて1つ選び、理由をそえて注文する。","飲み物も1品頼んで、合計を確認する。"]],["先週も来店して、Chicken Caesar Wrap がとてもおいしかった。",["前回食べた料理と、その感想を店員に伝える。","同じ料理を注文し、おすすめのサイドを聞く。","すすめられたサイドも頼んで、合計を確認する。"]],["Classic Cheeseburger が食べたくて来た。予算は $15。",["Classic Cheeseburger を注文する。店員に「品切れ」と言われる。","ほかの料理を選び、理由を1文そえる。","合計を聞いて、$15 以内になっているか確認する。"]],["New York Cheesecake を楽しみに来た。予算は $15。",["料理と New York Cheesecake を注文する。店員に「品切れ」と言われる。","ほかに何があるか聞いて、代わりのデザートを選ぶ。","合計を聞いて、$15 以内になっているか確認する。"]],["$20 で支払う。おつりが正しいか確かめたい。",["料理と飲み物を注文し、合計金額を聞く。","Here’s $20. と言って、$20 を渡す。","おつりを計算して正しいか店員に確かめ、お礼を言う。"]],["$15 をちょうど使い切りたい。",["合計をちょうど $15 にしたいと、店員に伝える。","店員と相談しながら、組み合わせを決めて注文する。","合計を聞いて、ちょうど $15 か確認する。"]],["とてもおなかがすいている。持っているお金は $15。",["予算が $15 だと伝えて、何がいいか店員に相談する。","店員の提案を聞いて、いちばん満足できる組み合わせを注文する。","合計を聞いて、$15 以内になっているか確認する。"]],["ナッツ（nuts）とシーフード（seafood）のアレルギーがある。予算は $15。",["2つのアレルギーを伝えて、食べられる料理を質問する。","食べられる料理の中から、3品を注文する。","合計を聞いて、$15 以内になっているか確認する。"]],["この店の料理の量が分からない。予算は $15。",["気になる料理の量を質問する。","答えを聞いて、何品にするか決めて注文する。","合計を聞いて、$15 以内になっているか確認する。"]],["明日は部活の試合。力が出るものを食べたい。予算は $15。",["明日試合があると伝えて、力が出る料理を質問する。","答えを聞いて料理を選び、理由をそえて注文する。","合計を聞いて、$15 以内になっているか確認する。"]],["この店に加えてほしいメニューがある。",["料理と飲み物を注文する。","店に加えてほしいメニューを、理由をそえて提案する。","店員の返事を聞いて、お礼を言う。"]],["店員と少し話してから、注文したい。",["店員とあいさつをする。","天気などを話題に、ひとこと話す。","注文して、最後にお礼を言う。"]]]};
 const CARD_LV = { 1: ['★', 'Basic'], 2: ['★★', 'Standard'], 3: ['★★★', 'Advanced'] };
-const cardAt = (lv, n) => { const x = PAIR_CARDS[lv] && PAIR_CARDS[lv][n - 1]; return x ? { lv, n, s: x[0], m: x[1], steps: x[2] } : null; };
-const cardLabel = (c) => CARD_LV[c.lv][0] + ' ' + CARD_LV[c.lv][1] + ' カード' + CARD_NUM[c.n - 1];
+const cardAt = (lv, n) => {
+  const x = CARD_LV[lv] && CAFE_SITS[n - 1] && CAFE_SITS[n - 1][lv - 1];
+  if (!x) return null;
+  const d = CARD_DETAIL[lv][n - 1] || ['', []];
+  return { lv: Number(lv), n: Number(n), s: x[0], m: x[1], phrases: x[2].split(' ／ '), detail: d[0], steps: d[1] };
+};
+const cardLabel = (c) => CARD_LV[c.lv][0] + ' ' + CARD_LV[c.lv][1] + ' Situation ' + c.n;
 
 var pair = null; // var: updateAIUI can run before this block
 {
@@ -3789,7 +4356,8 @@ var pair = null; // var: updateAIUI can run before this block
   if (CARD_LV[pk.lv]) pair.pick = { lv: Number(pk.lv), n: cardAt(pk.lv, pk.n) ? Number(pk.n) : 0 };
   $('#pairRoleA').value = saved.a || '';
   $('#pairRoleB').value = saved.b || '';
-  $('#pairMission').value = saved.mission || '';
+  const card = saved.scene === 'cafe' && pair.pick.n ? cardAt(pair.pick.lv, pair.pick.n) : null;
+  $('#pairMission').value = card ? card.m : saved.mission || ''; // a card saved by an older version had other wording
   $('#pairRecOpt').checked = saved.rec !== false;
 }
 const pairRole = (w) => ($('#pairRole' + w).value.trim() || (w === 'A' ? pair.scene.a : pair.scene.b));
@@ -3821,14 +4389,16 @@ function renderPairCard() {
   $$('#pairCardLv button').forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.lv) === lv)));
   const nums = $('#pairCardNums');
   nums.hidden = !lv;
-  nums.innerHTML = lv ? CARD_NUM.map((s, i) => '<button type="button" class="chip" data-n="' + (i + 1) + '" aria-pressed="' + (n === i + 1) + '" aria-label="カード' + s + '">' + s + '</button>').join('') +
+  $('#pairCardNote').hidden = !lv;
+  nums.innerHTML = lv ? CAFE_SITS.map((_, i) => '<button type="button" class="chip" data-n="' + (i + 1) + '" aria-pressed="' + (n === i + 1) + '" aria-label="Situation ' + (i + 1) + '">' + (i + 1) + '</button>').join('') +
     '<button type="button" class="mini" data-n="rand">ランダムに選ぶ</button>' : '';
   const c = pickedCard(), view = $('#pairCardView');
   view.hidden = !lv;
   if (c) {
     view.innerHTML = '<span class="pc-title">' + esc(cardLabel(c)) + '</span><p><b>状況</b> ' + esc(c.s) + '</p><p><b>ミッション</b> ' + esc(c.m) + '</p>' +
-      '<ol>' + c.steps.map((t) => '<li>' + esc(t) + '</li>').join('') + '</ol>';
-  } else if (lv) view.innerHTML = '<p>引いたカードの番号を選んでください。</p>';
+      '<p><b>使える表現</b> ' + c.phrases.map(esc).join(' / ') + '</p>' +
+      (c.steps.length ? '<details><summary>くわしい状況と手順</summary><p>' + esc(c.detail) + '</p><ol>' + c.steps.map((t) => '<li>' + esc(t) + '</li>').join('') + '</ol></details>' : '');
+  } else if (lv) view.innerHTML = '<p>Situation の番号を選ぶか、「ランダムに選ぶ」を押してください。</p>';
 }
 // The mission box follows the chosen card. Choosing "使わない" clears a card's mission, but not one the students typed.
 function setPairPick(lv, n) {
@@ -3847,7 +4417,9 @@ $('#pairCardLv').addEventListener('click', (e) => {
 $('#pairCardNums').addEventListener('click', (e) => {
   const b = e.target.closest('button');
   if (!b) return;
-  setPairPick(pair.pick.lv, b.dataset.n === 'rand' ? 1 + Math.floor(Math.random() * CARD_NUM.length) : Number(b.dataset.n));
+  const n = b.dataset.n === 'rand' ? cafeDraw(pair.pick.lv, 'pair') : Number(b.dataset.n);
+  cafeSeen(pair.pick.lv, 'pair', n);
+  setPairPick(pair.pick.lv, n);
 });
 // Typing a different mission means the practice no longer follows the card.
 $('#pairMission').addEventListener('input', () => {
@@ -3962,7 +4534,7 @@ async function pairStart() {
   $('#pairSetup').hidden = true;
   $('#pairLive').hidden = false;
   $('#pairLiveCard').hidden = !pair.mission;
-  $('#pairLiveCard').textContent = pair.card ? cardLabel(pair.card) + ' ミッション: ' + pair.card.m : 'ミッション: ' + pair.mission;
+  $('#pairLiveCard').textContent = pair.card ? cardLabel(pair.card) + ' ミッション: ' + pair.card.m + ' / 使える表現: ' + pair.card.phrases.join(' / ') : 'ミッション: ' + pair.mission;
   $('#pairChat').hidden = false;
   $('#pairBtns').hidden = pair.typed;
   $('#pairTyped').hidden = !pair.typed;
@@ -4202,11 +4774,13 @@ function pairMissionLines() {
   if (!c) return [pair.mission ? 'Mission for this practice (written in Japanese by the teacher or the students): ' + pair.mission : 'No mission was given.'];
   return [
     'The customer (客) is following this situation card, written in Japanese. Judge "task" by whether the customer completed its mission. The staff member (店員) follows a common card: greet, take the order on the register, suggest a drink, repeat the order and tell the total.',
-    'Card: ' + CARD_LV[c.lv][0] + ' ' + CARD_LV[c.lv][1] + ' card ' + c.n,
-    'Situation: ' + c.s,
+    'Card: ' + cardLabel(c),
+    'Situation: ' + c.s + (c.detail ? ' (' + c.detail + ')' : ''),
     'Mission: ' + c.m,
-    'Steps: ' + c.steps.map((t, i) => (i + 1) + '. ' + t).join(' '),
-    c.lv === 3 ? 'At the ★★★ level one dish is sold out at first (usually the Spicy Seafood Pasta), and the staff says so when it is ordered.' : '',
+    'Useful expressions on the card (using others is fine): ' + c.phrases.join(' / '),
+    c.steps.length ? 'Suggested steps (a guide only; judge by the mission): ' + c.steps.map((t, i) => (i + 1) + '. ' + t).join(' ') : '',
+    cafeFacts(c.n, c.lv, 's') ? 'Notes for this situation (facts about the menu and how the staff may play it; the students may do it in their own way): ' + cafeFacts(c.n, c.lv, 's') : '',
+    c.lv === 3 ? 'At the ★★★ level one dish is sold out at first (usually the ' + cafeItem(cafeSoldOut(c.n, 3) || 'pasta').en + '), and the staff says so when it is ordered.' : '',
   ].filter(Boolean);
 }
 function pairPrompt(said) {
