@@ -1,9 +1,12 @@
 <!doctype html>
 <!--
-  SpeakLoop Ver1.0 (2026-12-18)
+  SpeakLoop Ver1.1 (2026-12-18)
   12/16 公開版(d73438b)をもとに、次を入れた版:
   - iPhone のマイクがすぐ切れる問題の対策と「音声認識の記録」(設定画面)
   - 教員パスワードだけで GAS につながるログイン(HOME_GAS に GAS の URL を書くと有効。Code.gs の対応が必要)
+  - プロンプトキャッシュ(Code.gs の対応が必要)
+  Ver1.1: iOS 26 以降の Safari の不具合への対策(常に連続認識、間のあとで消えた文字を残す、すぐ終わったら1回やり直す、
+          声を拾わない状態が続いたら再読み込みボタン、キーボードの音声入力を許可、iPhone では「一緒に話す・読む」を出さない)
 -->
 <html lang="ja">
 <head>
@@ -538,9 +541,10 @@ body.gated .toolbar, body.gated .panel, body.gated .foot { display: none !import
 .live {
   min-height: 58px; padding: 12px 14px; border-radius: var(--r-md);
   border: 1px dashed var(--line); background: var(--surface);
-  display: flex; align-items: center; gap: 10px;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
 }
-.live-text { margin: 0; min-width: 0; overflow-wrap: anywhere; font-size: var(--fs-sm); color: var(--ink-2); }
+.live-text { flex: 1 1 0; margin: 0; min-width: 0; overflow-wrap: anywhere; font-size: var(--fs-sm); color: var(--ink-2); }
+.live-act { flex: 0 0 100%; }
 .live[data-state="listening"] { border-style: solid; border-color: var(--rec); }
 .live[data-state="listening"] .live-text, .live[data-state="done"] .live-text { font: 400 18px/1.45 var(--font-read); color: var(--ink); }
 .live[data-state="error"] .live-text { color: var(--miss); }
@@ -706,7 +710,7 @@ a.mini { text-decoration: none; }
     <div class="brand">
       <span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
       <div>
-        <div class="wordmark">SpeakLoop<span class="ver">Ver1.0</span></div>
+        <div class="wordmark">SpeakLoop<span class="ver">Ver1.1</span></div>
         <small>聞いて、話して、直す。英語スピーキング練習</small>
       </div>
     </div>
@@ -1795,6 +1799,19 @@ const IS_IOS = /iP(hone|ad|od)/.test(UA) || (navigator.platform === 'MacIntel' &
 const IS_SAFARI = IS_IOS || (/Safari\//.test(UA) && !/Chrome|Chromium|CriOS|Edg|OPR|Firefox|FxiOS/.test(UA));
 /* Recognizers whose "end" has not arrived yet. Safari refuses to start a new one while an old one is still alive. */
 const liveRecs = new Set();
+/*
+ * Since this page was opened: how many recognizers were started, and how many recordings in a row on iPhone/iPad
+ * opened the mic but heard nothing. Recent iOS versions have a WebKit bug where a later recording opens the mic
+ * and hears nothing until the page is reloaded (WebKit bug 321436).
+ */
+const micPage = { sessions: 0, emptyRun: 0 };
+/* iPhone: after a pause the recognizer may start the transcript over; true when cur is a fresh start, not a revision of prev. */
+function transcriptRestarted(prev, cur) {
+  const a = normPiece(prev).split(' ').filter(Boolean), b = normPiece(cur).split(' ').filter(Boolean);
+  if (!a.length || !b.length || b.length >= a.length) return false;
+  // a revision keeps the beginning ("I usually walk" -> "I usually work"); a fresh start begins with other words
+  return b.slice(0, 2).join(' ') !== a.slice(0, Math.min(2, b.length)).join(' ');
+}
 
 /* ---- 音声認識の記録: Settings can show what the recognizer did, so a problem on one device can be reported ---- */
 const micLog = { on: !!store.get('micDebug', false), lines: store.get('micLogLines', []), saveT: 0 };
@@ -1818,17 +1835,21 @@ function mlog(msg) {
  * Chrome ends a non-continuous recognition by itself after a pause, but Safari keeps listening, keeps re-sending
  * the same words in a slightly different form ("bananas" / "Bananas."), and sometimes never reports the end even
  * after stop(), so the page keeps its own clock and only counts real growth of the words as speech.
+ * On iPhone a non-continuous recognition ends at the first short pause (often after a word or two), so Safari
+ * always listens continuously and the page's clock alone decides when the learner has finished.
  */
 function listen({ continuous, persist, silenceMs, noSpeechMs, maxMs, keepHidden, onInterim, onDone }) {
   if (activeRec) activeRec.abort();
   const ttsBusy = TTS.busy();
-  TTS.stop();
+  // Stop the model voice, but leave the speech engine alone when it is idle (on iPhone it shares the audio session with the mic).
+  if (ttsBusy) TTS.stop(); else TTS.seq++;
   const t0 = performance.now();
   const cap = maxMs || (persist ? 5 * 60 * 1000 : 45000);
   const segs = []; // text from earlier recognition sessions (persist mode)
   let finals = [], interim = '', first = null, last = null, error = null, ended = false, stopped = false, started = false, current = null;
   let audioAt = null, maxWords = 0, lastChange = null, forceT = 0, startT = 0, quickEmpty = 0, sessionStart = 0, sessionHeard = false, sessions = 0;
   let reason = ''; // why the page itself ended the recording ('hidden'); the browser's own error codes must not replace it
+  let sessionBest = ''; // the longest transcript of the current session (to notice an iPhone starting it over)
   const text = () => joinPieces(segs.concat(finals.filter(Boolean), [interim]));
   const forceFinish = () => {
     // If the browser never reports the end (seen on iPhone), finish with what was heard so far.
@@ -1875,18 +1896,30 @@ function listen({ continuous, persist, silenceMs, noSpeechMs, maxMs, keepHidden,
     if (reason) error = reason;
     // half a reading, cut off by leaving the page, is not graded; a pair-practice turn keeps what was said (keepHidden)
     const said = reason === 'hidden' && !keepHidden ? '' : text();
-    mlog('done: ' + (said ? JSON.stringify(said.slice(0, 80)) : '(nothing)') + (error ? ' [' + error + ']' : ''));
-    onDone({ text: said, error, speechMs: first != null && last != null ? last - first : null, reactionMs: first != null ? first - t0 : null });
+    // iPhone/iPad: the mic opened for a while but not a single word came back. Twice in a row usually means the
+    // WebKit bug where the recognizer stays deaf until the page is reloaded.
+    let deaf = false;
+    if (IS_IOS && reason !== 'hidden' && !FATAL_MIC.includes(error)) {
+      if (said) micPage.emptyRun = 0;
+      else if (first == null && audioAt != null && performance.now() - audioAt > 2500) micPage.emptyRun++;
+      deaf = !said && micPage.emptyRun >= 2;
+    }
+    mlog('done: ' + (said ? JSON.stringify(said.slice(0, 80)) : '(nothing)') + (error ? ' [' + error + ']' : '') + (deaf ? ' - nothing heard ' + micPage.emptyRun + ' times in a row' : ''));
+    onDone({ text: said, error, deaf, speechMs: first != null && last != null ? last - first : null, reactionMs: first != null ? first - t0 : null });
   }
   function startOne() {
     const rec = new SR();
     rec.lang = 'en-US';
     rec.interimResults = true;
-    rec.continuous = !!continuous;
+    rec.continuous = !!continuous || IS_SAFARI;
     rec.maxAlternatives = 1;
-    finals = []; interim = '';
+    finals = []; interim = ''; sessionBest = '';
     sessionStart = performance.now(); sessionHeard = false;
     sessions++;
+    if (!micPage.sessions) mlog('page: ' + (IS_IOS ? 'iPhone/iPad' : IS_SAFARI ? 'Mac Safari' : 'other browser') + ' / ' + (window.SpeechRecognition ? 'SpeechRecognition' : 'webkitSpeechRecognition'));
+    micPage.sessions++;
+    const askedAt = performance.now();
+    rec.onstart = () => mlog('started (' + Math.round(performance.now() - askedAt) + ' ms, #' + micPage.sessions + ' on this page)');
     rec.onaudiostart = () => { if (audioAt == null) audioAt = performance.now(); mlog('mic open'); };
     rec.onspeechstart = () => mlog('speech start');
     rec.onspeechend = () => mlog('speech end');
@@ -1901,6 +1934,10 @@ function listen({ continuous, persist, silenceMs, noSpeechMs, maxMs, keepHidden,
       if (first == null) first = now;
       last = now;
       sessionHeard = true;
+      // iPhone may drop what was said before a pause and start the transcript over; keep the earlier part.
+      const cur = joinPieces(finals.filter(Boolean).concat([interim]));
+      if (IS_SAFARI && sessionBest && transcriptRestarted(sessionBest, cur)) { mlog('transcript started over; keeping ' + JSON.stringify(sessionBest.slice(-40))); segs.push(sessionBest); sessionBest = cur; }
+      else if (normPiece(cur).length >= normPiece(sessionBest).length) sessionBest = cur;
       const t = text();
       // Only more words count as speech; Safari keeps rewriting the same words, which must not keep the mic open.
       const n = normPiece(t) ? normPiece(t).split(' ').length : 0;
@@ -1926,9 +1963,17 @@ function listen({ continuous, persist, silenceMs, noSpeechMs, maxMs, keepHidden,
       if (said) segs.push(said);
       finals = []; interim = '';
       // A browser that ends every session at once, hearing nothing, would otherwise restart forever.
-      quickEmpty = !sessionHeard && performance.now() - sessionStart < 1500 ? quickEmpty + 1 : 0;
+      const now = performance.now();
+      const atOnce = !sessionHeard && now - sessionStart < 1500;
+      quickEmpty = atOnce ? quickEmpty + 1 : 0;
       // Browsers end recognition after a pause; in persist mode keep going until the learner presses stop.
-      if (persist && !stopped && quickEmpty < 3 && !FATAL_MIC.includes(error) && performance.now() - t0 < cap) {
+      // Otherwise: try once more if the mic shut at once without hearing anything (seen on iPhone), and on Safari
+      // keep listening if it stopped by itself in the middle of a sentence (before the page's silence clock ran out).
+      const again = persist ? quickEmpty < 3
+        : (atOnce && quickEmpty === 1 && !segs.length) ||
+          (IS_SAFARI && sessionHeard && lastChange != null && silenceMs && now - lastChange < silenceMs && sessions < 4);
+      if (again && !stopped && !FATAL_MIC.includes(error) && now - t0 < cap) {
+        if (!persist) mlog(atOnce ? 'ended at once; trying again' : 'ended mid-sentence; listening again');
         error = null;
         // Safari needs a moment to let go of the mic before the next session
         startT = setTimeout(() => {
@@ -1999,6 +2044,7 @@ function AnswerBar(mount, opts) {
     '<div class="live" data-state="idle">' +
       '<span class="rec-tally" hidden><i></i>REC <span class="rec-time">0:00</span></span>' +
       '<p class="live-text"></p>' +
+      '<div class="live-act" hidden><button type="button" class="mini live-reload">ページを再読み込み</button></div>' +
     '</div>' +
     '<div class="answer-row">' +
       '<button type="button" class="mic" aria-pressed="false">' + ICON.mic + ICON.stop + '<span class="mic-label">話す</span></button>' +
@@ -2010,9 +2056,11 @@ function AnswerBar(mount, opts) {
     '</div>';
   const live = $('.live', mount), liveText = $('.live-text', mount), tally = $('.rec-tally', mount), recTime = $('.rec-time', mount);
   const mic = $('.mic', mount), micLabel = $('.mic-label', mount), form = $('.type-form', mount), input = $('input', form), send = $('button', form);
+  const liveAct = $('.live-act', mount);
   let rec = null, gen = 0, tick = null, busy = false, disabled = false, autoStopped = false;
 
-  const setLive = (text, state) => { liveText.textContent = text; live.dataset.state = state; };
+  const setLive = (text, state) => { liveText.textContent = text; live.dataset.state = state; liveAct.hidden = true; };
+  $('.live-reload', mount).addEventListener('click', () => { flushLogs(); location.reload(); });
   const setRecording = (on) => {
     mic.classList.toggle('on', on);
     mic.setAttribute('aria-pressed', String(on));
@@ -2060,6 +2108,10 @@ function AnswerBar(mount, opts) {
           if (r.error === 'hidden') setLive('ほかの画面に切り替わったので、録音を止めました。もう一度マイクを押してください。', 'idle');
           else if (r.error === 'start-failed') setLive('マイクを開けませんでした。少し待ってから、もう一度マイクを押してください。', 'error');
           else if (r.error && r.error !== 'no-speech' && r.error !== 'aborted' && r.error !== 'restart-refused') setLive('マイクが使えませんでした。上に表示した方法を試してください。下の入力欄に英語を打っても練習できます。', 'error');
+          else if (r.deaf) {
+            setLive('続けて、声が届きませんでした。iPhone・iPad では、Safari の不具合でマイクが声を拾わなくなることがあります。「ページを再読み込み」を押してから、もう一度マイクを押してください。入力欄をタップして、キーボードのマイクで話して入力することもできます。', 'error');
+            liveAct.hidden = false;
+          }
           else setLive('聞き取れませんでした。もう少し大きな声で、もう一度話してください。', 'error');
           if (opts.onCancel) opts.onCancel();
           return;
@@ -2128,7 +2180,9 @@ function guardOwnWords(isField, warn) {
     if (!field(e.target)) return;
     const it = e.inputType || '';
     if (/^insertFrom(Paste|Drop|Yank)/.test(it)) { if (Date.now() > ownUntil) refuse(e); }
-    else if (it === 'insertText' && !e.isComposing && e.data && e.data.length > LONG) refuse(e);
+    // iPhone/iPad keyboard dictation (the keyboard's mic) types a whole phrase at once; there, pasting always
+    // arrives as a paste, so a long insertion is speech, not a clipboard suggestion.
+    else if (it === 'insertText' && !e.isComposing && e.data && e.data.length > LONG && !IS_IOS) refuse(e);
   }, true);
   document.addEventListener('focusin', (e) => { if (field(e.target)) prev.set(e.target, e.target.value); }, true);
   // Fallback for keyboards whose insertions cannot be cancelled: undo any single jump of many characters.
@@ -2136,7 +2190,8 @@ function guardOwnWords(isField, warn) {
     const el = e.target;
     if (!field(el)) return;
     const before = prev.get(el);
-    if (!e.isComposing && before != null && el.value.length - before.length > LONG && !/^history/.test(e.inputType || '') && Date.now() > ownUntil) {
+    const it = e.inputType || '';
+    if (!e.isComposing && before != null && el.value.length - before.length > LONG && !/^history/.test(it) && !(IS_IOS && !/^insertFrom/.test(it)) && Date.now() > ownUntil) {
       el.value = before;
       warn(el);
       return;
@@ -3671,6 +3726,11 @@ function renderShadowFlags() {
   $('#shadowEyebrow').textContent = shadow.hideEn ? '耳だけで聞き取って、同じように言ってみましょう' : 'お手本を聞いてから、同じように言ってみましょう';
 }
 $('#shadowPlay').addEventListener('click', () => { shadowBar.abort(); const it = shadowItems()[shadow.idx]; if (it) TTS.speak(it.en); });
+/*
+ * Speaking along with the model voice cannot work on iPhone/iPad: recent iOS versions hear nothing while the page is
+ * speaking, and the recognizer can stay deaf afterwards (WebKit bug 321436). Listen first, then speak instead.
+ */
+if (IS_IOS) { $('#shadowTogether').hidden = true; $('#pasTogether').hidden = true; }
 $('#shadowTogether').addEventListener('click', () => {
   const it = shadowItems()[shadow.idx];
   if (!it) return;
