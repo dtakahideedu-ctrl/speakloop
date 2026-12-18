@@ -2219,9 +2219,22 @@ async function gasCall(action, payload, signal) {
   return data;
 }
 
+/* Prompt caching. A prompt can be built as pieces: lines before CACHE_CUT stay the same from call to call (the rules,
+   the passage, the role card, the reply format), so GAS asks Claude to keep them in its cache, and the next call within
+   5 minutes reads them for a tenth of the price. Only the last piece (the conversation, the learner's answer) changes.
+   Nothing that changes per call may go before CACHE_CUT, or the cache is never read. */
+const CACHE_CUT = '\u0000cache-cut';
+function cutPrompt(lines) {
+  const out = [[]];
+  lines.forEach((l) => { if (l === CACHE_CUT) out.push([]); else out[out.length - 1].push(l); });
+  return out.map((p) => p.join('\n')).filter((p) => /\S/.test(p));
+}
+const promptText = (p) => (Array.isArray(p) ? p.join('\n') : p);
+
 async function aiJSON(prompt, { tier = 'quick', signal } = {}) {
   if (!aiUsable()) throw { code: 'no_ai' };
-  const data = await gasCall('ai', { prompt, tier }, signal);
+  // "prompt" is the whole text for a GAS from before caching; a newer GAS uses the pieces.
+  const data = await gasCall('ai', Array.isArray(prompt) ? { prompt: promptText(prompt), parts: prompt, tier } : { prompt, tier }, signal);
   const v = parseLooseJSON(data.text);
   if (v === undefined) throw { code: 'invalid_json' };
   return v;
@@ -2854,7 +2867,7 @@ function cafePrompt(nTurns) {
   const note = (CAFE_NOTES[cf.n + '-' + cf.lv] || {})[staff ? 's' : 'c'];
   const lastMe = [...talk.turns].reverse().find((t) => t.role === 'me');
   const total = cafeTotal(cf.order);
-  return [
+  return cutPrompt([
     'You are role-playing with a Japanese high school student (the learner) who is practicing for a speaking performance test: ordering at Global Bites Cafe.',
     staff ? 'The learner is the CUSTOMER. You are the STAFF MEMBER.' : 'The learner is the STAFF MEMBER. You are the CUSTOMER.',
     '',
@@ -2888,6 +2901,7 @@ function cafePrompt(nTurns) {
     'ORDER AND MONEY:',
     '- "order": the whole order as it stands after your new line, with the exact menu names, including items ordered earlier and without cancelled, refused or sold-out items. Ideas that are only suggestions are not part of it. Use [] if nothing is ordered yet.',
     '- Never calculate the total yourself. Whenever you, the Japanese translation or a hint says the total of the current order, write {TOTAL}; the app replaces it with the right amount. ' + (cf.n === 13 && cf.lv === 3 ? 'For the change from $20, write {CHANGE}. ' : '') + 'Write menu prices as they are, like $9.50.',
+    CACHE_CUT, // everything above is the same for every turn of this situation
     cf.order.length ? '- Order before your new line: ' + cafeOrderText(cf.order) + '. Its correct total is ' + money(total) + '.' : '- Nothing is ordered yet.',
     '',
     'CONVERSATION SO FAR:',
@@ -2905,7 +2919,7 @@ function cafePrompt(nTurns) {
     '{"feedback": {"ok": true or false, "better": "a corrected, more natural version of the learner\'s last line that keeps their meaning (empty string if ok is true)", "note_ja": "one short sentence in Japanese explaining the fix, or a short compliment if ok"}, "content_ja": "", "order": [{"item": "exact menu name", "qty": 1, "note": "hot, iced or no onion, if said"}], ' +
       (cf.canPoint && !staff ? '"point": "exact menu name you are pointing at in this line, or an empty string", ' : '') +
       '"reply": "your next line in English", "reply_ja": "natural Japanese translation of your line", "hints": ["...", "..."], "done": false}',
-  ].filter((x, i, a) => x !== '' || a[i - 1] !== '').join('\n');
+  ].filter((x, i, a) => x !== '' || a[i - 1] !== ''));
 }
 
 /** Reads the AI's order list. Anything that is not on the menu is dropped; an unreadable list keeps the order as it was. */
@@ -2943,7 +2957,8 @@ function cafeFacts(n, lv, side) {
 function cafeReviewPrompt(nTurns) {
   const cf = talk.cf, L = CAFE_LV[cf.lv], staffLearner = cf.role === 'staff';
   const note = cafeFacts(cf.n, cf.lv, 's');
-  return [
+  // The rubric and the reply format come before the conversation, so every learner who played this situation shares the cached part.
+  return cutPrompt([
     'You are an encouraging English teacher. A Japanese high school student (the learner) just practiced for a speaking performance test: a role play at Global Bites Cafe. The learner was the ' + (staffLearner ? 'STAFF MEMBER' : 'CUSTOMER') + '; an AI played the ' + (staffLearner ? 'customer' : 'staff member') + '.',
     "The learner's lines come from speech recognition, so ignore punctuation, capitalization and obvious recognition slips (\"1350\" means $13.50).",
     '',
@@ -2951,10 +2966,6 @@ function cafeReviewPrompt(nTurns) {
     'Sold out: ' + (cf.sold ? cafeItem(cf.sold).en : 'nothing') + '.',
     note ? 'Notes for this situation (facts about the menu and how the staff may play it): ' + note : '',
     staffLearner ? 'The learner\'s task as the staff member: greet, take the order, ask "Anything else?", repeat the order, tell the right total and say goodbye, while dealing with the customer\'s conditions.' : '',
-    'Final order: ' + (cf.order.length ? cafeOrderText(cf.order) + ' = ' + money(cafeTotal(cf.order)) : 'none') + (cf.done ? '. The role play was finished.' : '. The learner stopped before the role play was finished.'),
-    '',
-    'Conversation:',
-    talk.turns.slice(-nTurns).map((t) => (t.role === 'ai' ? 'AI: ' : 'Learner: ') + t.text + (t.point ? ' [pointing at ' + t.point + ' on the menu]' : '')).join('\n'),
     '',
     'Grade the learner with the rubric of the test:',
     ...Object.keys(CAFE_RUBRIC).map((k) => '- ' + k + ': ' + CAFE_RUBRIC[k].en),
@@ -2963,7 +2974,15 @@ function cafeReviewPrompt(nTurns) {
     'Reply with only this JSON (write every explanation in Japanese that high school students can read easily):',
     '{"summary_ja": "2-3 sentences of overall feedback", "task": {"result": "good" or "partial" or "miss", "note_ja": "1-2 sentences on whether ' + (staffLearner ? 'the order was taken correctly to the end' : 'the mission was completed') + ' and what was missing"}, "rubric": [{"area": "express", "grade": "A" or "B" or "C", "comment_ja": "why, and one concrete thing to do to reach the next grade (if A, what was good)"}, {"area": "respond", "grade": "...", "comment_ja": "..."}, {"area": "keep", "grade": "...", "comment_ja": "..."}], "good_ja": ["something the learner did well"], "fixes": [{"said": "the learner\'s original line", "better": "a natural version", "why_ja": "short reason"}], "phrases": [{"en": "a useful phrase for the ' + (staffLearner ? 'staff member' : 'customer') + ' in this situation", "ja": "meaning"}]}',
     'Give at most 2 items in good_ja, at most 4 fixes (only real problems, none if there are none), and exactly 3 phrases.',
-  ].filter((x, i, a) => x !== '' || a[i - 1] !== '').join('\n');
+    CACHE_CUT,
+    '',
+    'Final order: ' + (cf.order.length ? cafeOrderText(cf.order) + ' = ' + money(cafeTotal(cf.order)) : 'none') + (cf.done ? '. The role play was finished.' : '. The learner stopped before the role play was finished.'),
+    '',
+    'Conversation:',
+    talk.turns.slice(-nTurns).map((t) => (t.role === 'ai' ? 'AI: ' : 'Learner: ') + t.text + (t.point ? ' [pointing at ' + t.point + ' on the menu]' : '')).join('\n'),
+    '',
+    'Grade this conversation as described above. Reply with only the JSON.',
+  ].filter((x, i, a) => x !== '' || a[i - 1] !== ''));
 }
 const CAFE_GRADE = { A: ['good', 'A'], B: ['goal', 'B 目標'], C: ['warn', 'C'] };
 function cafeReviewHtml(out) {
@@ -3162,7 +3181,7 @@ function updateTalkAvailability() {
 const PROMPT_LIMIT = 19000;
 function fitPrompt(build, n) {
   let p = build(n);
-  while (p.length > PROMPT_LIMIT && n > 4) { n -= 2; p = build(n); }
+  while (promptText(p).length > PROMPT_LIMIT && n > 4) { n -= 2; p = build(n); }
   return p;
 }
 
@@ -3170,7 +3189,7 @@ function talkPrompt() {
   const lv = LEVELS[settings.level];
   const recent = talk.turns.slice(-14).map((t) => (t.role === 'ai' ? 'Partner: ' : 'Learner: ') + t.text).join('\n');
   const lastMe = [...talk.turns].reverse().find((t) => t.role === 'me');
-  return [
+  const lines = [
     'You are an English conversation partner helping a Japanese learner practice speaking.',
     'Your role: ' + talk.scenario.role,
     'Learner level: ' + lv.desc + '.',
@@ -3179,6 +3198,7 @@ function talkPrompt() {
     '- ' + lv.style,
     "- The learner's lines come from speech recognition, so ignore punctuation, capitalization and obvious recognition slips.",
     '- If the learner writes Japanese or seems stuck, help them gently in simple English.',
+    CACHE_CUT,
     '',
     'Conversation so far:',
     recent,
@@ -3186,7 +3206,8 @@ function talkPrompt() {
     "Now (1) write your next line, and (2) check only the learner's last line for grammar mistakes or unnatural wording: " + JSON.stringify(lastMe ? lastMe.text : ''),
     'Reply with only this JSON:',
     '{"reply": "your next line in English", "reply_ja": "natural Japanese translation of your line", "feedback": {"ok": true or false, "better": "a corrected, more natural version of the learner\'s last line that keeps their meaning (empty string if ok is true)", "note_ja": "one short sentence in Japanese explaining the fix, or a short compliment if ok"}, "hints": ["a natural reply the learner could say next", "a different reply the learner could say next"]}',
-  ].join('\n');
+  ];
+  return cutPrompt(lines);
 }
 
 function interviewPrompt(nTurns) {
@@ -3215,6 +3236,7 @@ function interviewPrompt(nTurns) {
     "- If the learner answers in Japanese or says they don't know, encourage them kindly in simple English and point them to the right part of the passage.",
     '- "hints": two short sentence starters in English that the learner could use to begin answering your new question, each ending with "...". They must not contain the answer. Use an empty list if your line asks no question.',
     '- "look_ja": one short tip in Japanese for answering your new question without giving the answer: for DETAIL and MAIN POINT questions, where to look in the passage (例: 第2段落を読み直してみよう); for OPINION questions, how to build the answer (例: 賛成か反対かを先に言い、理由を続けよう). Empty string if your line asks no question.',
+    CACHE_CUT, // the same for every turn of this interview
     '',
   ];
   if (!lastMe) {
@@ -3223,7 +3245,7 @@ function interviewPrompt(nTurns) {
       'Reply with only this JSON:',
       '{"reply": "your line in English", "reply_ja": "natural Japanese translation of your line", "hints": ["...", "..."], "look_ja": "..."}'
     );
-    return lines.join('\n');
+    return cutPrompt(lines);
   }
   const cur = plan[iv.pos], isLast = iv.pos >= plan.length - 1;
   const recent = talk.turns.slice(-nTurns).map((t) => (t.role === 'ai' ? 'Interviewer: ' : 'Learner: ') + t.text).join('\n');
@@ -3252,7 +3274,7 @@ function interviewPrompt(nTurns) {
     'Reply with only this JSON:',
     '{"check": {"result": "good" or "partial" or "miss", "note_ja": "1-2 short sentences in Japanese about the content of the answer, mentioning where in the passage (例: 第2段落) when useful"}, "feedback": {"ok": true or false, "better": "a corrected, more natural version of the learner\'s last line that keeps their meaning (empty string if ok is true)", "note_ja": "one short sentence in Japanese explaining the English fix, or a short compliment if ok"}, "followup": true or false, "reply": "your next line in English", "reply_ja": "natural Japanese translation of your line", "hints": ["...", "..."], "look_ja": "..."}'
   );
-  return lines.join('\n');
+  return cutPrompt(lines);
 }
 
 function ivItemLabel(stage) {
@@ -3366,7 +3388,7 @@ function interviewReviewPrompt(nTurns) {
   const transcript = talk.turns.slice(-nTurns).map((t) => (t.role === 'ai'
     ? 'Interviewer: '
     : 'Learner [' + (IV_STAGES[t.stage] ? IV_STAGES[t.stage].code : 'ANSWER') + ']: ') + t.text).join('\n');
-  return [
+  return cutPrompt([
     'You are an encouraging English teacher. A Japanese learner of English just did a speaking interview about the passage below.',
     L.goal,
     "The learner's lines come from speech recognition, so ignore punctuation, capitalization and obvious recognition slips.",
@@ -3376,14 +3398,18 @@ function interviewReviewPrompt(nTurns) {
     iv.text,
     '"""',
     '',
-    'Interview (each learner answer is labeled with the type of question it answers):',
-    transcript,
-    '',
+    // the reply format comes before the interview, so learners who did this passage at this level share the cached part
     'Reply with only this JSON (write every explanation in Japanese):',
     '{"summary_ja": "2-3 sentences of overall feedback", "understanding": [{"area": "one of: ' + asked.join(', ') + '", "rating": 3 or 2 or 1, "comment_ja": "1-2 sentences on what the learner understood or expressed well and what was missing, referring to the passage"}], "good_ja": ["something the learner did well"], "fixes": [{"said": "the learner\'s original line", "better": "a natural version", "why_ja": "short reason"}], "phrases": [{"en": "a useful phrase", "ja": "meaning"}]}',
     'In "understanding", give exactly one item for each of these areas, in this order: ' + asked.join(', ') + '. info = understanding of the information in the passage (DETAIL answers), gist = grasp of the overview and main points (MAIN POINT answers), opinion = stating and supporting their own opinion (OPINION answers; never judge the opinion itself). rating: 3 = well done, 2 = mostly, 1 = needs work.',
     'Give at most 2 items in good_ja, at most 4 fixes (English problems only, none if there are none), and exactly 3 phrases: expressions useful for answering this kind of interview (for example for explaining main points or giving opinions) or key expressions from the passage.',
-  ].join('\n');
+    CACHE_CUT,
+    '',
+    'Interview (each learner answer is labeled with the type of question it answers):',
+    transcript,
+    '',
+    'Review this interview as described above. Reply with only the JSON.',
+  ]);
 }
 
 async function reviewTalk() {
@@ -3409,17 +3435,22 @@ async function reviewTalk() {
   else {
     const lv = LEVELS[settings.level];
     const transcript = talk.turns.slice(-30).map((t) => (t.role === 'ai' ? 'Partner: ' : 'Learner: ') + t.text).join('\n');
-    prompt = [
-      'You are an encouraging English speaking coach. Review this speaking practice by a Japanese learner (' + lv.desc + ').',
+    // the reply format comes before the conversation, so learners who practiced the same scenario at the same level share the cached part
+    prompt = cutPrompt([
+      'You are an encouraging English speaking coach. Review a speaking practice by a Japanese learner (' + lv.desc + ').',
       "The learner's lines come from speech recognition, so ignore punctuation, capitalization and obvious recognition slips.",
       'Scenario: ' + talk.scenario.role,
-      '',
-      transcript,
       '',
       'Reply with only this JSON (write every explanation in Japanese):',
       '{"summary_ja": "2-3 sentences of overall feedback", "good_ja": ["something the learner did well"], "fixes": [{"said": "the learner\'s original line", "better": "a natural version", "why_ja": "short reason"}], "phrases": [{"en": "a useful phrase for this scenario", "ja": "meaning"}]}',
       'Give at most 2 items in good_ja, at most 4 fixes (only real problems, none if there are none), and exactly 3 phrases.',
-    ].join('\n');
+      CACHE_CUT,
+      '',
+      'The practice:',
+      transcript,
+      '',
+      'Review this practice as described above. Reply with only the JSON.',
+    ]);
   }
   try {
     const out = await aiJSON(prompt, { tier: 'default', signal: ctl.signal });
@@ -4992,7 +5023,8 @@ function pairPrompt(said) {
     size += line.length + 1;
   }
   const cut = lines.length < said.length;
-  return [
+  // The scene, the card and the reply format come before the conversation: every pair with the same card shares the cached part.
+  return cutPrompt([
     'You are a kind and encouraging English speaking coach for Japanese high school students (' + lv.desc + ').',
     'Two students, A and B, just practiced a conversation together on one device. Their lines come from speech recognition, so ignore punctuation, capitalization and obvious recognition slips (a word that sounds like the right word). The point where the speaker changes may also be a few words off.',
     '',
@@ -5001,13 +5033,16 @@ function pairPrompt(said) {
     "B's role: " + pair.roles.B,
     ...pairMissionLines(),
     '',
-    'Conversation' + (cut ? ' (only the last part; the beginning was cut)' : '') + ', with the time each line started:',
-    lines.join('\n'),
-    '',
     'Reply with only this JSON (write every explanation in Japanese that high school students can read easily):',
     '{"summary_ja": "2-3 sentences of overall feedback for the pair", "task": {"result": "good" or "partial" or "miss", "note_ja": "1-2 sentences on whether the mission was completed and what was missing"}, "A": {"good_ja": ["something A did well"], "fixes": [{"said": "A\'s original line", "better": "a natural version that keeps A\'s meaning", "why_ja": "short reason"}], "next_ja": "one concrete thing for A to try next time"}, "B": {"good_ja": [], "fixes": [], "next_ja": "the same for B"}, "flow_ja": "1-2 sentences about how well the two kept the conversation going: answering each other, asking back, reacting, confirming", "phrases": [{"en": "a useful phrase for this scene", "ja": "meaning"}]}',
     'Rules: set "task" to null when no mission was given. Give at most 2 items in each good_ja and at most 3 fixes for each student (real English problems only; none if there are none). Give exactly 3 phrases. Base everything only on what was actually said. If one student said very little, say so kindly in their next_ja and suggest an easy line they could say.',
-  ].join('\n');
+    CACHE_CUT,
+    '',
+    'Conversation' + (cut ? ' (only the last part; the beginning was cut)' : '') + ', with the time each line started:',
+    lines.join('\n'),
+    '',
+    'Review this conversation as described above. Reply with only the JSON.',
+  ]);
 }
 
 async function pairFeedback() {
