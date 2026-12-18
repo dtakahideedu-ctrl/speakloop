@@ -815,6 +815,7 @@ const wst = mkStore('writeloop:');
       const prev = store.get('gas', {});
       if (prev.url !== url || prev.token !== key) { store.del('who'); store.del('server'); }
       store.set('gas', { url, token: key });
+      store.del('gasViaLogin'); // connected by the link now, so a teacher's logout keeps the connection
     }
     history.replaceState(null, '', location.pathname + location.hash);
   } catch (e) { /* ignore */ }
@@ -996,9 +997,38 @@ const pctBand = (p) => (p >= 85 ? 'good' : p >= 60 ? 'warn' : 'miss');
 const ratioBand = (s, max) => (max ? pctBand((s / max) * 100) : 'warn');
 
 /* ================= GAS connection ================= */
+/* The school's GAS web app (…/exec). With it here, a teacher can log in with their own password on a device that has
+   never connected: GAS checks the password and sends back the class password (APP_TOKEN), so the device connects.
+   Students still join with the link. Leave '' to turn this off. index.html has the same line: keep them the same. */
+const HOME_GAS = 'https://script.google.com/macros/s/AKfycbxiMOFGOuiln6s6uHSiJZB-1nJPIX8Hh73QfVhCwvPaLzwSndRqN_XsNH-ED7E7VKBW8Q/exec';
+const homeGas = () => (/^https:\/\/script\.google\.com\/.+\/exec\/?$/.test(HOME_GAS) ? HOME_GAS : '');
 const conn = Object.assign({ url: '', token: '' }, store.get('gas', {}));
 const AI = { mode: conn.url && conn.token ? 'gas' : 'none', note: '', sheetUrl: store.get('sheetUrl', '') };
 const aiUsable = () => AI.mode === 'gas';
+/** Logs a teacher in on a device that is not connected yet, and keeps the class password GAS sends back. */
+async function teacherLoginHome(pw) {
+  let res, data;
+  try {
+    res = await fetch(homeGas(), { method: 'POST', body: JSON.stringify({ action: 'teacherLogin', password: pw }), redirect: 'follow' });
+  } catch (e) { throw { code: 'network' }; }
+  try { data = await res.json(); } catch (e) { throw { code: 'bad_response' }; }
+  // A GAS from before this login asks for the class password first, or logs in without sending it back.
+  if (data && data.ok !== true && data.code === 'bad_token') throw { code: 'home_login_unsupported' };
+  if (!data || data.ok !== true) throw { code: (data && data.code) || 'upstream_error' };
+  if (!data.token) throw { code: 'home_login_unsupported' };
+  store.set('gas', { url: homeGas(), token: data.token });
+  store.set('gasViaLogin', true); // the teacher's logout disconnects this device again
+  store.del('server');
+  return data;
+}
+/** A device connected only by a teacher's password should not stay connected once that teacher is gone. */
+function dropLoginConnection() {
+  if (!store.get('gasViaLogin', false)) return false;
+  store.del('gas'); store.del('gasViaLogin'); store.del('sheetUrl'); store.del('server');
+  conn.url = ''; conn.token = '';
+  AI.mode = 'none'; AI.note = ''; AI.sheetUrl = '';
+  return true;
+}
 const idParams = () => (who && who.role === 'teacher' ? { session: who.session } : who && who.role === 'student' ? { sid: who.sid } : {});
 async function gasCall(action, payload, signal) {
   if (!conn.url || !conn.token) throw { code: 'no_ai' };
@@ -1017,7 +1047,10 @@ async function gasCall(action, payload, signal) {
 
 function errText(e) {
   switch (e && e.code) {
-    case 'no_ai': return 'まだ GAS に接続していません。設定で GAS の URL と合言葉を入れると、添削と記録が使えます。';
+    case 'no_ai': return homeGas()
+      ? 'まだ GAS に接続していません。先生は「先生としてログイン」で教員パスワードを入れると、添削と記録が使えます。生徒は、先生から配られた参加リンクを開いてください。'
+      : 'まだ GAS に接続していません。設定で GAS の URL と合言葉を入れると、添削と記録が使えます。';
+    case 'home_login_unsupported': return 'GAS がまだ、パスワードだけのログインに対応していません。管理者が Code.gs を新しくするまでは、参加リンクを開いてからログインしてください。';
     case 'network': return 'GAS に接続できませんでした。ネットワークを確認して、もう一度試してください。';
     case 'bad_response': return AI.mode === 'gas'
       ? 'GAS が混み合っているか、一時的に応答しませんでした。少し待ってから、もう一度試してください。'
@@ -1059,7 +1092,7 @@ function handleAIError(e) {
 function updateAIUI() {
   const pill = $('#aiPill'), pillText = $('#aiPillText'), status = $('#aiStatus');
   $('#gasClear').hidden = !conn.url;
-  $('#gasUrl').value = $('#gasUrl').value || conn.url;
+  $('#gasUrl').value = $('#gasUrl').value || conn.url || homeGas();
   $('#gasToken').placeholder = conn.token ? '保存済み(変えるときだけ入力)' : '合言葉';
   [$('#sheetLinkSettings'), $('#sheetLink'), $('#tSheet')].forEach((a) => {
     a.hidden = !(aiUsable() && AI.sheetUrl && !(who && who.role === 'student'));
@@ -1075,6 +1108,7 @@ function updateAIUI() {
     pill.dataset.state = AI.note ? 'warn' : 'off';
     pillText.textContent = '未接続';
     if (AI.note) { status.classList.add('bad'); status.textContent = errText({ code: AI.note }); }
+    else if (homeGas()) status.textContent = 'まだ接続していません。先生は上の「先生としてログイン」で教員パスワードを入れると、この端末がつながります。生徒は、先生から配られた参加リンクを開いてください。接続しなくても、ディクテーション(標準の英文)は使えます。';
     else status.textContent = 'まだ接続していません。SpeakLoop と同じ GAS の URL と合言葉を入れてください。接続しなくても、ディクテーション(標準の英文)は使えます。';
   }
   renderWho();
@@ -1138,6 +1172,7 @@ $('#gasForm').addEventListener('submit', async (e) => {
     const r = await gasCall('ping', {});
     const changed = prev.url !== url || prev.token !== token;
     store.set('gas', conn);
+    store.del('gasViaLogin'); // connected by hand now, so a teacher's logout keeps the connection
     if (changed && who) { store.del('who'); store.del('server'); location.reload(); return; }
     AI.mode = 'gas'; AI.note = r.hasKey ? '' : 'no_key';
     if (r.sheetUrl) { AI.sheetUrl = r.sheetUrl; store.set('sheetUrl', r.sheetUrl); }
@@ -1156,7 +1191,7 @@ $('#gasForm').addEventListener('submit', async (e) => {
   }
 });
 $('#gasClear').addEventListener('click', () => {
-  store.del('gas'); store.del('sheetUrl'); store.del('who'); store.del('server');
+  store.del('gas'); store.del('gasViaLogin'); store.del('sheetUrl'); store.del('who'); store.del('server');
   location.reload();
 });
 
@@ -1408,7 +1443,9 @@ function WFlow(mount, hooks) {
   };
   const busyHTML = () => (busy ? '<div class="busy" role="status"><span class="typing" aria-hidden="true"><i></i><i></i><i></i></span><span>' +
     (st.phase === 'write' ? 'AI が読んで、ヒントを考えています…(20〜40秒ほど)' : 'AI が添削と模範例を書いています…(30秒〜1分ほど)') + '</span></div>' : '');
-  const offHTML = () => (aiUsable() ? '' : '<div class="ai-off"><p>' + (AI.note ? errText({ code: AI.note }) : '添削を受けるには、設定で GAS に接続してください。書いた英文はこの端末に保存されます。') + '</p></div>');
+  const offHTML = () => (aiUsable() ? '' : '<div class="ai-off"><p>' + (AI.note ? errText({ code: AI.note })
+    : homeGas() ? '添削を受けるには GAS の接続が必要です。先生は設定の「先生としてログイン」で教員パスワードを入れるとつながります。生徒は、先生から配られた参加リンクを開いてください。書いた英文はこの端末に保存されます。'
+    : '添削を受けるには、設定で GAS に接続してください。書いた英文はこの端末に保存されます。') + '</p></div>');
 
   function render() {
     if (!ctx) { mount.innerHTML = ''; return; }
@@ -2180,12 +2217,16 @@ $('#logRefresh').addEventListener('click', () => { flushDict(); loadStats(true);
 function setGate(on) { document.body.classList.toggle('gated', !!on); }
 function setWho(w) {
   if (w) store.set('who', w); else store.del('who');
+  if (!w && who && who.role === 'teacher') dropLoginConnection();
   try { history.replaceState(null, '', location.pathname); } catch (e) { /* ignore */ } // land on the new person's own first tab
   location.reload(); // reload so per-person drafts and queues are read for the new person
 }
 function identityInvalid(code) {
+  const wasTeacher = !!(who && who.role === 'teacher');
   who = null;
   store.del('who');
+  // A teacher whose password was reissued or deleted loses this device's connection too, if the password made it.
+  if (wasTeacher && dropLoginConnection()) { server = { classMode: false }; updateAIUI(); openLogin(errText({ code }), { closable: true, teacher: true }); return; }
   renderWho();
   openLogin(errText({ code }), { closable: !server.classMode });
 }
@@ -2207,16 +2248,17 @@ function renderWho() {
   if (who) $('#whoText').textContent = who.role === 'teacher' ? teacherLabel() : who.name + (who.cls ? ' · ' + who.cls : '');
   $('#tabbtn-assign').hidden = !(who && who.role === 'student');
   $('#tabbtn-teacher').hidden = !(who && who.role === 'teacher');
-  $('#whoSetup').hidden = !aiUsable();
+  $('#whoSetup').hidden = !(aiUsable() || homeGas());
   $('#gasForm').hidden = !!(who && who.role === 'student');
   $('#whoStatus').textContent = !who
-    ? (server.classMode ? 'まだログインしていません。' : 'ログインせずに使っています。名簿に生徒がいないあいだは、ログインなしで使えます。')
+    ? (!aiUsable() ? '先生は教員パスワードでログインすると、この端末が GAS につながり、添削と記録が使えるようになります。'
+      : server.classMode ? 'まだログインしていません。' : 'ログインせずに使っています。名簿に生徒がいないあいだは、ログインなしで使えます。')
     : who.role === 'teacher' ? teacherLabel() + 'としてログインしています。' : who.name + '(' + who.cls + ')として練習しています。';
-  $('#whoSwitch').textContent = who ? '利用者を切り替える' : (server.classMode ? 'ログインする' : '先生としてログイン');
+  $('#whoSwitch').textContent = who ? '利用者を切り替える' : (server.classMode && aiUsable() ? 'ログインする' : '先生としてログイン');
   $('#whoLogout').hidden = !who;
 }
 $('#whoPill').addEventListener('click', () => openLogin('', { closable: true }));
-$('#whoSwitch').addEventListener('click', () => { toggleSettings(false); openLogin('', { closable: true, teacher: !who && !server.classMode }); });
+$('#whoSwitch').addEventListener('click', () => { toggleSettings(false); openLogin('', { closable: true, teacher: !who && (!server.classMode || !aiUsable()) }); });
 $('#whoLogout').addEventListener('click', () => setWho(null));
 $('#loginLogout').addEventListener('click', () => setWho(null));
 $('#loginClose').addEventListener('click', () => { $('#loginPanel').hidden = true; setGate(false); });
@@ -2235,6 +2277,13 @@ async function openLogin(msg, opts) {
   login.pick = null;
   $('#loginConfirm').hidden = true;
   panel.scrollIntoView({ block: 'start' });
+  if (!aiUsable() && homeGas()) {
+    $('#loginTitle').textContent = '先生としてログイン';
+    $('#loginClasses').innerHTML = '';
+    $('#loginNames').innerHTML = '<p class="fine" style="grid-column:1/-1">教員パスワードを下に入れると、この端末が GAS につながり、添削と記録が使えるようになります。生徒は、先生から配られた参加リンクを開いてください。</p>';
+    $('#teacherLogin').open = true;
+    return;
+  }
   if (!aiUsable()) { $('#loginMsg').textContent = '先に設定で GAS に接続してください。'; return; }
   $('#loginNames').innerHTML = '<p class="fine">名簿を読み込んでいます…</p>';
   try {
@@ -2293,7 +2342,7 @@ $('#teacherForm').addEventListener('submit', async (e) => {
   $('#teacherGo').disabled = true;
   $('#teacherMsg').textContent = '確認しています…';
   try {
-    const r = await gasCall('teacherLogin', { password: pw });
+    const r = aiUsable() || !homeGas() ? await gasCall('teacherLogin', { password: pw }) : await teacherLoginHome(pw);
     if (r.sheetUrl) store.set('sheetUrl', r.sheetUrl);
     // A GAS from before teacher accounts sends no admin flag: its only password is the admin's.
     setWho({ role: 'teacher', session: r.session, admin: r.admin !== false, name: r.name || '' });

@@ -1,4 +1,10 @@
 <!doctype html>
+<!--
+  SpeakLoop Ver1.0 (2026-12-18)
+  12/16 公開版(d73438b)をもとに、次を入れた版:
+  - iPhone のマイクがすぐ切れる問題の対策と「音声認識の記録」(設定画面)
+  - 教員パスワードだけで GAS につながるログイン(HOME_GAS に GAS の URL を書くと有効。Code.gs の対応が必要)
+-->
 <html lang="ja">
 <head>
 <meta charset="utf-8">
@@ -98,6 +104,7 @@ button:disabled { cursor: not-allowed; opacity: 0.5; }
 .wave i:nth-child(4) { height: 13px; } .wave i:nth-child(5) { height: 6px; }
 .wordmark { font: 700 26px/1 var(--font-display); letter-spacing: -0.02em; }
 .brand small { display: block; font-size: var(--fs-xs); color: var(--ink-2); letter-spacing: 0.04em; margin-top: 3px; }
+.wordmark .ver { display: inline-block; vertical-align: middle; margin-left: 6px; padding: 2px 6px; border: 1px solid var(--line); border-radius: 6px; font: 700 11px/1.2 var(--font-body); letter-spacing: 0.04em; color: var(--ink-2); }
 .top-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .pill {
   display: inline-flex; align-items: center; gap: 6px;
@@ -154,6 +161,7 @@ a.mini { text-decoration: none; }
 .ai-setup { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16px; display: grid; gap: 10px; }
 .status-line { margin: 0; font-size: var(--fs-sm); }
 .status-line.ok { color: var(--good); } .status-line.bad { color: var(--miss); }
+.mic-log { margin: 0; max-height: 260px; overflow: auto; padding: 10px 12px; border-radius: 10px; background: var(--bg); border: 1px solid var(--line); font: 400 12px/1.5 ui-monospace, Menlo, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
 
 /* ---------- notices ---------- */
 .notice {
@@ -698,7 +706,7 @@ a.mini { text-decoration: none; }
     <div class="brand">
       <span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
       <div>
-        <div class="wordmark">SpeakLoop</div>
+        <div class="wordmark">SpeakLoop<span class="ver">Ver1.0</span></div>
         <small>聞いて、話して、直す。英語スピーキング練習</small>
       </div>
     </div>
@@ -727,6 +735,16 @@ a.mini { text-decoration: none; }
       <div class="field-row">
         <button type="button" class="mini" id="voiceTest">試しに聞く</button>
         <span class="fine" id="voiceNote"></span>
+      </div>
+    </div>
+    <div class="ai-setup">
+      <h3>音声認識の記録(うまく動かないときの調査用)</h3>
+      <label class="check"><input type="checkbox" id="micDebug"> マイクの動きを記録する</label>
+      <p class="fine">オンにして音読し、うまくいかなかったら、ここに戻って記録を見てください。そのまま画面を撮影して先生や管理者に送れます。記録はこの端末の中だけにあり、どこにも送られません。</p>
+      <pre class="mic-log" id="micLog" hidden></pre>
+      <div class="field-row" id="micLogTools" hidden>
+        <button type="button" class="mini" id="micLogCopy">記録をコピー</button>
+        <button type="button" class="mini" id="micLogClear">記録を消す</button>
       </div>
     </div>
     <div class="ai-setup" id="whoSetup" hidden>
@@ -1323,6 +1341,7 @@ const store = {
       const prev = store.get('gas', {});
       if (prev.url !== url || prev.token !== key) { store.del('who'); store.del('server'); }
       store.set('gas', { url, token: key });
+      store.del('gasViaLogin'); // connected by the link now, so a teacher's logout keeps the connection
     }
     history.replaceState(null, '', location.pathname + location.hash);
   } catch (e) { /* ignore */ }
@@ -1692,6 +1711,7 @@ const TTS = {
     });
   },
   stop() { this.seq++; if (this.ok) { try { speechSynthesis.cancel(); } catch (e) { /* ignore */ } } },
+  busy() { try { return this.ok && (speechSynthesis.speaking || speechSynthesis.pending); } catch (e) { return false; } },
 };
 
 /* ================= speech recognition ================= */
@@ -1724,6 +1744,16 @@ function micHelpText() {
   }
   if (lastMicError === 'network') {
     return '音声認識サービスに接続できませんでした。Chrome の音声認識はインターネット経由で動きます。接続を確認して、もう一度押してください。';
+  }
+  if (IS_SAFARI && lastMicError === 'service-not-allowed') {
+    return IS_IOS
+      ? '音声認識が使えない設定になっています。iPhone・iPad の「設定」→「一般」→「キーボード」で「音声入力」をオンにしてください。スクリーンタイムで Siri や音声入力を制限している場合も使えません。'
+      : '音声認識が使えない設定になっています。Mac の「システム設定」→「キーボード」で「音声入力」をオンにしてください。';
+  }
+  if (IS_SAFARI && (lastMicError === 'not-allowed' || micState === 'blocked')) {
+    return IS_IOS
+      ? 'マイクが許可されていません。アドレスバーの「ぁあ」(または「AA」)→「Webサイトの設定」→「マイク」を「許可」にして、ページを再読み込みしてください。「設定」→「アプリ」→「Safari」→「マイク」が「拒否」になっていないかも確認してください。'
+      : 'マイクが許可されていません。Safari のメニュー「Safari」→「設定」→「Webサイト」→「マイク」で、このページを「許可」にして再読み込みしてください。Mac の「システム設定」→「プライバシーとセキュリティ」→「マイク」で Safari がオンになっているかも確認してください。';
   }
   if (location.protocol === 'file:') {
     return 'ファイルをダブルクリックで直接開くと、ブラウザがマイクを許可しないことがあります。GitHub Pages に公開した URL(https://…github.io/…)から開いてください。';
@@ -1758,46 +1788,95 @@ function joinPieces(pieces) {
   });
   return out.join(' ');
 }
-const FATAL_MIC = ['not-allowed', 'service-not-allowed', 'audio-capture', 'network', 'language-not-supported'];
+const FATAL_MIC = ['not-allowed', 'service-not-allowed', 'audio-capture', 'network', 'language-not-supported', 'restart-refused'];
+/* Safari (and every browser on iPhone/iPad, which all use Safari's engine) needs a few extra precautions below. */
+const UA = navigator.userAgent || '';
+const IS_IOS = /iP(hone|ad|od)/.test(UA) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const IS_SAFARI = IS_IOS || (/Safari\//.test(UA) && !/Chrome|Chromium|CriOS|Edg|OPR|Firefox|FxiOS/.test(UA));
+/* Recognizers whose "end" has not arrived yet. Safari refuses to start a new one while an old one is still alive. */
+const liveRecs = new Set();
+
+/* ---- 音声認識の記録: Settings can show what the recognizer did, so a problem on one device can be reported ---- */
+const micLog = { on: !!store.get('micDebug', false), lines: store.get('micLogLines', []), saveT: 0 };
+if (!Array.isArray(micLog.lines)) micLog.lines = [];
+function mlog(msg) {
+  if (!micLog.on) return;
+  const d = new Date();
+  micLog.lines.push(String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + ':' + String(d.getSeconds()).padStart(2, '0') + '.' + String(d.getMilliseconds()).padStart(3, '0').slice(0, 1) + '  ' + msg);
+  if (micLog.lines.length > 120) micLog.lines.shift();
+  // kept on this device, so the record survives the reload that usually follows a stuck mic
+  clearTimeout(micLog.saveT);
+  micLog.saveT = setTimeout(() => store.set('micLogLines', micLog.lines), 400);
+  const box = document.getElementById('micLog');
+  if (box) box.textContent = micLog.lines.join('\n');
+}
+
 /*
- * silenceMs: stop once the words have not changed for this long after the learner started speaking.
- * noSpeechMs: stop if nothing at all is heard for this long.
- * Chrome ends a non-continuous recognition by itself after a pause, but Safari on iPhone keeps listening,
- * and sometimes never reports the end even after stop(), so the page keeps its own clock for both.
+ * silenceMs: stop once no new words have been heard for this long after the learner started speaking.
+ * noSpeechMs: stop if nothing at all is heard for this long (counted from when the mic actually opens).
+ * maxMs: stop after this long whatever happens (a safety net).
+ * Chrome ends a non-continuous recognition by itself after a pause, but Safari keeps listening, keeps re-sending
+ * the same words in a slightly different form ("bananas" / "Bananas."), and sometimes never reports the end even
+ * after stop(), so the page keeps its own clock and only counts real growth of the words as speech.
  */
-function listen({ continuous, persist, silenceMs, noSpeechMs, onInterim, onDone }) {
+function listen({ continuous, persist, silenceMs, noSpeechMs, maxMs, keepHidden, onInterim, onDone }) {
   if (activeRec) activeRec.abort();
+  const ttsBusy = TTS.busy();
   TTS.stop();
   const t0 = performance.now();
+  const cap = maxMs || (persist ? 5 * 60 * 1000 : 45000);
   const segs = []; // text from earlier recognition sessions (persist mode)
-  let finals = [], interim = '', first = null, last = null, error = null, ended = false, stopped = false, current = null;
-  let lastText = '', lastChange = null, forceT = 0, quickEmpty = 0, sessionStart = 0, sessionHeard = false;
+  let finals = [], interim = '', first = null, last = null, error = null, ended = false, stopped = false, started = false, current = null;
+  let audioAt = null, maxWords = 0, lastChange = null, forceT = 0, startT = 0, quickEmpty = 0, sessionStart = 0, sessionHeard = false, sessions = 0;
+  let reason = ''; // why the page itself ended the recording ('hidden'); the browser's own error codes must not replace it
   const text = () => joinPieces(segs.concat(finals.filter(Boolean), [interim]));
   const forceFinish = () => {
     // If the browser never reports the end (seen on iPhone), finish with what was heard so far.
     clearTimeout(forceT);
-    forceT = setTimeout(() => { if (!ended) { try { current && current.abort(); } catch (e) { /* ignore */ } finish(); } }, 1500);
+    forceT = setTimeout(() => {
+      if (ended) return;
+      mlog('end did not arrive; finishing');
+      const r = current;
+      try { r && r.abort(); } catch (e) { /* ignore */ }
+      finish();
+      setTimeout(() => liveRecs.delete(r), 500); // do not make the next tap wait for a recognizer that never reports back
+    }, 1500);
   };
   const handle = {
-    stop() { stopped = true; try { current && current.stop(); } catch (e) { /* ignore */ } forceFinish(); },
-    abort() { stopped = true; try { current && current.abort(); } catch (e) { /* ignore */ } forceFinish(); },
+    stop() { mlog('stop'); stopped = true; if (!started) { clearTimeout(startT); finish(); return; } try { current && current.stop(); } catch (e) { /* ignore */ } forceFinish(); },
+    abort(why) {
+      mlog('abort' + (why ? ' (' + why + ')' : ''));
+      stopped = true;
+      if (why) reason = why;
+      if (!started) { clearTimeout(startT); finish(); return; }
+      try { current && current.abort(); } catch (e) { /* ignore */ }
+      forceFinish();
+    },
   };
   const watch = setInterval(() => {
-    if (ended || stopped) return;
+    if (ended || stopped || !started) return;
     const now = performance.now();
-    if (lastChange != null ? (silenceMs && now - lastChange > silenceMs) : (noSpeechMs && now - t0 > noSpeechMs)) handle.stop();
+    if (now - t0 > cap) { mlog('time limit'); handle.stop(); return; }
+    // before any speech, count from when the mic opened: a permission prompt can take a while on Safari
+    const base = audioAt != null ? audioAt : t0;
+    if (lastChange != null ? (silenceMs && now - lastChange > silenceMs) : (noSpeechMs && now - base > noSpeechMs)) { mlog(lastChange != null ? 'silence' : 'nothing heard'); handle.stop(); }
   }, 200);
   function finish() {
     if (ended) return;
     ended = true;
     clearInterval(watch);
     clearTimeout(forceT);
+    clearTimeout(startT);
     if (activeRec === handle) activeRec = null;
-    if (!error || error === 'no-speech') {
+    if (!error || error === 'no-speech' || error === 'restart-refused') {
       // the mic worked; clear a warning left over from an earlier refusal
       if (micState !== 'ok') { micState = 'ok'; lastMicError = ''; document.body.classList.remove('no-mic'); $('#micNotice').hidden = true; }
     }
-    onDone({ text: text(), error, speechMs: first != null && last != null ? last - first : null, reactionMs: first != null ? first - t0 : null });
+    if (reason) error = reason;
+    // half a reading, cut off by leaving the page, is not graded; a pair-practice turn keeps what was said (keepHidden)
+    const said = reason === 'hidden' && !keepHidden ? '' : text();
+    mlog('done: ' + (said ? JSON.stringify(said.slice(0, 80)) : '(nothing)') + (error ? ' [' + error + ']' : ''));
+    onDone({ text: said, error, speechMs: first != null && last != null ? last - first : null, reactionMs: first != null ? first - t0 : null });
   }
   function startOne() {
     const rec = new SR();
@@ -1807,21 +1886,32 @@ function listen({ continuous, persist, silenceMs, noSpeechMs, onInterim, onDone 
     rec.maxAlternatives = 1;
     finals = []; interim = '';
     sessionStart = performance.now(); sessionHeard = false;
+    sessions++;
+    rec.onaudiostart = () => { if (audioAt == null) audioAt = performance.now(); mlog('mic open'); };
+    rec.onspeechstart = () => mlog('speech start');
+    rec.onspeechend = () => mlog('speech end');
     rec.onresult = (e) => {
       interim = '';
+      let fin = false;
       for (let i = e.resultIndex; i < e.results.length; i++) {
         const r = e.results[i];
-        if (r.isFinal) finals[i] = r[0].transcript; else interim += r[0].transcript + ' ';
+        if (r.isFinal) { finals[i] = r[0].transcript; fin = true; } else interim += r[0].transcript + ' ';
       }
       const now = performance.now();
       if (first == null) first = now;
       last = now;
       sessionHeard = true;
       const t = text();
-      if (t !== lastText) { lastText = t; lastChange = now; }
+      // Only more words count as speech; Safari keeps rewriting the same words, which must not keep the mic open.
+      const n = normPiece(t) ? normPiece(t).split(' ').length : 0;
+      if (n > maxWords) { maxWords = n; lastChange = now; }
+      mlog((fin ? 'result (final) ' : 'result ') + JSON.stringify(t.slice(-70)));
       if (onInterim) onInterim(t);
     };
     rec.onerror = (e) => {
+      mlog('error: ' + e.error);
+      // Safari may refuse an automatic restart (there was no tap). That ends this reading; the mic itself is fine.
+      if (sessions > 1 && (e.error === 'not-allowed' || e.error === 'service-not-allowed')) { error = 'restart-refused'; return; }
       error = e.error;
       if (e.error === 'no-speech' || e.error === 'aborted') return;
       lastMicError = e.error;
@@ -1829,30 +1919,70 @@ function listen({ continuous, persist, silenceMs, noSpeechMs, onInterim, onDone 
       showMicNotice(true);
     };
     rec.onend = () => {
-      if (current !== rec) return;
+      liveRecs.delete(rec);
+      mlog('end');
+      if (current !== rec || ended) return;
       const said = joinPieces(finals.filter(Boolean).concat([interim]));
       if (said) segs.push(said);
       finals = []; interim = '';
       // A browser that ends every session at once, hearing nothing, would otherwise restart forever.
       quickEmpty = !sessionHeard && performance.now() - sessionStart < 1500 ? quickEmpty + 1 : 0;
       // Browsers end recognition after a pause; in persist mode keep going until the learner presses stop.
-      if (persist && !stopped && quickEmpty < 3 && !FATAL_MIC.includes(error) && performance.now() - t0 < 5 * 60 * 1000) {
+      if (persist && !stopped && quickEmpty < 3 && !FATAL_MIC.includes(error) && performance.now() - t0 < cap) {
         error = null;
-        try { startOne(); return; } catch (err) { /* fall through */ }
+        // Safari needs a moment to let go of the mic before the next session
+        startT = setTimeout(() => {
+          if (ended || stopped) { finish(); return; }
+          try { startOne(); } catch (err) { mlog('restart failed: ' + (err && err.name)); finish(); }
+        }, IS_SAFARI ? 250 : 0);
+        return;
       }
       finish();
     };
     current = rec;
+    liveRecs.add(rec);
     rec.start();
+    mlog('start' + (sessions > 1 ? ' (again, ' + sessions + ')' : '') + (continuous ? ' continuous' : ''));
   }
+  let retried = false;
+  const go = () => {
+    if (ended || stopped) return;
+    started = true;
+    try { startOne(); } catch (err) {
+      mlog('start failed: ' + (err && (err.name || err.message)));
+      if (current) liveRecs.delete(current);
+      current = null;
+      // "already started": an old recognizer is still holding the mic. Let it go and try once more, still close to the tap.
+      if (!retried && err && err.name === 'InvalidStateError') {
+        retried = true;
+        liveRecs.forEach((r) => { try { r.abort(); } catch (e) { /* ignore */ } });
+        liveRecs.clear();
+        startT = setTimeout(go, 300);
+        return;
+      }
+      error = 'start-failed';
+      setTimeout(finish, 0); // never call onDone before listen() has returned
+    }
+  };
   activeRec = handle;
-  try { startOne(); } catch (err) {
-    ended = true; activeRec = null;
-    clearInterval(watch);
-    setTimeout(() => onDone({ text: '', error: 'start-failed' }), 0);
-  }
+  // Safari may refuse to open the mic long after the tap, so wait only when there is a reason to, and only briefly.
+  if (liveRecs.size) {
+    // An earlier recognizer is still shutting down: stop it and start as soon as it lets go (at most 0.6 s).
+    mlog('waiting for the previous recognition to end');
+    liveRecs.forEach((r) => { try { r.abort(); } catch (e) { /* ignore */ } });
+    const until = performance.now() + 600;
+    const poll = () => {
+      if (ended || stopped) return;
+      if (!liveRecs.size || performance.now() > until) { liveRecs.clear(); go(); } else startT = setTimeout(poll, 50);
+    };
+    startT = setTimeout(poll, 30);
+  } else if (IS_SAFARI && ttsBusy) {
+    startT = setTimeout(go, 300); // the model voice was just cut off; Safari needs a moment to switch from playing to recording
+  } else go(); // the usual case: start right away, inside the tap
   return handle;
 }
+// Switching to another app or tab ends the recording, so it can never be left running in the background.
+document.addEventListener('visibilitychange', () => { if (document.hidden && activeRec) activeRec.abort('hidden'); });
 
 function wordCount(t) { return (String(t).match(/[A-Za-z0-9']+/g) || []).length; }
 function wpmOf(text, ms) {
@@ -1927,7 +2057,9 @@ function AnswerBar(mount, opts) {
         rec = null;
         setRecording(false);
         if (!r.text) {
-          if (r.error && r.error !== 'no-speech' && r.error !== 'aborted') setLive('マイクが使えませんでした。上に表示した方法を試してください。下の入力欄に英語を打っても練習できます。', 'error');
+          if (r.error === 'hidden') setLive('ほかの画面に切り替わったので、録音を止めました。もう一度マイクを押してください。', 'idle');
+          else if (r.error === 'start-failed') setLive('マイクを開けませんでした。少し待ってから、もう一度マイクを押してください。', 'error');
+          else if (r.error && r.error !== 'no-speech' && r.error !== 'aborted' && r.error !== 'restart-refused') setLive('マイクが使えませんでした。上に表示した方法を試してください。下の入力欄に英語を打っても練習できます。', 'error');
           else setLive('聞き取れませんでした。もう少し大きな声で、もう一度話してください。', 'error');
           if (opts.onCancel) opts.onCancel();
           return;
@@ -2020,9 +2152,38 @@ guardOwnWords((el) => el.matches('.type-form input'), (el) => {
 });
 
 /* ================= GAS connection (AI + records) ================= */
+/* The school's GAS web app (…/exec). With it here, a teacher can log in with their own password on a device that has
+   never connected: GAS checks the password and sends back the class password (APP_TOKEN), so the device connects.
+   Students still join with the link. Leave '' to turn this off. write.html has the same line: keep them the same. */
+const HOME_GAS = 'https://script.google.com/macros/s/AKfycbxiMOFGOuiln6s6uHSiJZB-1nJPIX8Hh73QfVhCwvPaLzwSndRqN_XsNH-ED7E7VKBW8Q/exec';
+const homeGas = () => (/^https:\/\/script\.google\.com\/.+\/exec\/?$/.test(HOME_GAS) ? HOME_GAS : '');
 const conn =Object.assign({ url: '', token: '' }, store.get('gas', {}));
 const AI = { mode: conn.url && conn.token ? 'gas' : 'none', note: '', sheetUrl: store.get('sheetUrl', '') };
 const aiUsable = () => AI.mode === 'gas';
+/** Logs a teacher in on a device that is not connected yet, and keeps the class password GAS sends back. */
+async function teacherLoginHome(pw) {
+  let res, data;
+  try {
+    res = await fetch(homeGas(), { method: 'POST', body: JSON.stringify({ action: 'teacherLogin', password: pw }), redirect: 'follow' });
+  } catch (e) { throw { code: 'network' }; }
+  try { data = await res.json(); } catch (e) { throw { code: 'bad_response' }; }
+  // A GAS from before this login asks for the class password first, or logs in without sending it back.
+  if (data && data.ok !== true && data.code === 'bad_token') throw { code: 'home_login_unsupported' };
+  if (!data || data.ok !== true) throw { code: (data && data.code) || 'upstream_error' };
+  if (!data.token) throw { code: 'home_login_unsupported' };
+  store.set('gas', { url: homeGas(), token: data.token });
+  store.set('gasViaLogin', true); // the teacher's logout disconnects this device again
+  store.del('server');
+  return data;
+}
+/** A device connected only by a teacher's password should not stay connected once that teacher is gone. */
+function dropLoginConnection() {
+  if (!store.get('gasViaLogin', false)) return false;
+  store.del('gas'); store.del('gasViaLogin'); store.del('sheetUrl'); store.del('server');
+  conn.url = ''; conn.token = '';
+  AI.mode = 'none'; AI.note = ''; AI.sheetUrl = '';
+  return true;
+}
 
 function parseLooseJSON(text) {
   const t = String(text || '').trim();
@@ -2068,7 +2229,10 @@ async function aiJSON(prompt, { tier = 'quick', signal } = {}) {
 
 function errText(e) {
   switch (e && e.code) {
-    case 'no_ai': return 'AI は未接続です。設定で GAS の URL と合言葉を入れると使えます。';
+    case 'no_ai': return homeGas()
+      ? 'AI は未接続です。先生は「先生としてログイン」で教員パスワードを入れると使えます。生徒は、先生から配られた参加リンクを開いてください。'
+      : 'AI は未接続です。設定で GAS の URL と合言葉を入れると使えます。';
+    case 'home_login_unsupported': return 'GAS がまだ、パスワードだけのログインに対応していません。管理者が Code.gs を新しくするまでは、参加リンクを開いてからログインしてください。';
     case 'network': return 'GAS に接続できませんでした。ネットワークを確認して、もう一度試してください。';
     case 'bad_response': return AI.mode === 'gas'
       ? 'GAS が混み合っているか、一時的に応答しませんでした。少し待ってから、もう一度試してください。'
@@ -2112,7 +2276,7 @@ function handleAIError(e) {
 function updateAIUI() {
   const pill = $('#aiPill'), pillText = $('#aiPillText'), status = $('#aiStatus');
   $('#gasClear').hidden = !conn.url;
-  $('#gasUrl').value = $('#gasUrl').value || conn.url;
+  $('#gasUrl').value = $('#gasUrl').value || conn.url || homeGas();
   $('#gasToken').placeholder = conn.token ? '保存済み(変えるときだけ入力)' : '合言葉';
   [$('#sheetLinkSettings'), $('#sheetLink'), $('#tSheet')].forEach((a) => {
     a.hidden = !(aiUsable() && AI.sheetUrl && !(who && who.role === 'student'));
@@ -2128,6 +2292,7 @@ function updateAIUI() {
     pill.dataset.state = AI.note ? 'warn' : 'off';
     pillText.textContent = '未接続';
     if (AI.note) { status.classList.add('bad'); status.textContent = errText({ code: AI.note }); }
+    else if (homeGas()) status.textContent = 'まだ接続していません。先生は上の「先生としてログイン」で教員パスワードを入れると、この端末がつながります。生徒は、先生から配られた参加リンクを開いてください。接続しなくても、音読の採点と瞬間英作文(お手本表示)は使えます。';
     else status.textContent = 'まだ接続していません。README の手順で GAS をデプロイし、URL と合言葉を入れてください。接続しなくても、音読の採点と瞬間英作文(お手本表示)は使えます。';
   }
   updateTalkAvailability();
@@ -2198,6 +2363,26 @@ $$('.rate-chips button').forEach((b) => b.addEventListener('click', () => { sett
 renderRate();
 $('#voiceSelect').addEventListener('change', (e) => { settings.voice = e.target.value; saveSettings(); });
 $('#voiceTest').addEventListener('click', () => TTS.speak("Hi! Let's practice speaking English together."));
+function renderMicLog() {
+  $('#micDebug').checked = micLog.on;
+  $('#micLog').hidden = !micLog.on;
+  $('#micLogTools').hidden = !micLog.on;
+  $('#micLog').textContent = micLog.lines.length ? micLog.lines.join('\n') : '(まだ記録はありません。マイクを押して話すと、ここに記録されます)';
+}
+$('#micDebug').addEventListener('change', (e) => {
+  micLog.on = e.target.checked;
+  store.set('micDebug', micLog.on);
+  if (!micLog.on) { micLog.lines = []; store.del('micLogLines'); }
+  if (micLog.on && !micLog.lines.length) mlog('device: ' + UA + ' | engine: ' + (IS_SAFARI ? (IS_IOS ? 'iPhone/iPad (Safari engine)' : 'Safari') : 'other') + ' | recognition: ' + (SR ? 'yes' : 'no'));
+  renderMicLog();
+});
+$('#micLogClear').addEventListener('click', () => { micLog.lines = []; store.del('micLogLines'); renderMicLog(); });
+$('#micLogCopy').addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText(micLog.lines.join('\n')); $('#micLogCopy').textContent = 'コピーしました'; }
+  catch (e) { $('#micLogCopy').textContent = 'コピーできませんでした。画面を撮影してください'; }
+  setTimeout(() => { $('#micLogCopy').textContent = '記録をコピー'; }, 2500);
+});
+renderMicLog();
 
 const settingsBtn = $('#settingsBtn');
 function toggleSettings(open) {
@@ -2209,7 +2394,10 @@ function toggleSettings(open) {
 }
 settingsBtn.addEventListener('click', () => toggleSettings());
 $('#aiPill').addEventListener('click', () => toggleSettings(true));
-$('#talkAiOffOpen').addEventListener('click', () => { toggleSettings(true); $('#settings').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+$('#talkAiOffOpen').addEventListener('click', () => {
+  if (homeGas() && !aiUsable()) { openLogin('', { closable: true, teacher: true }); return; }
+  toggleSettings(true); $('#settings').scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
 
 $('#gasForm').addEventListener('submit', async (e) => {
   e.preventDefault();
@@ -2230,6 +2418,7 @@ $('#gasForm').addEventListener('submit', async (e) => {
     const r = await gasCall('ping', {});
     const changed = prev.url !== url || prev.token !== token;
     store.set('gas', conn);
+    store.del('gasViaLogin'); // connected by hand now, so a teacher's logout keeps the connection
     if (changed && who) { store.del('who'); store.del('server'); location.reload(); return; }
     AI.mode = 'gas'; AI.note = r.hasKey ? '' : 'no_key';
     if (r.sheetUrl) { AI.sheetUrl = r.sheetUrl; store.set('sheetUrl', r.sheetUrl); }
@@ -2248,6 +2437,7 @@ $('#gasForm').addEventListener('submit', async (e) => {
   }
 });
 $('#gasClear').addEventListener('click', () => {
+  store.del('gasViaLogin');
   if (who) { store.del('gas'); store.del('sheetUrl'); store.del('who'); store.del('server'); location.reload(); return; }
   conn.url = ''; conn.token = '';
   store.del('gas'); store.del('sheetUrl'); store.del('server');
@@ -2955,7 +3145,10 @@ function updateTalkAvailability() {
   const box = $('#talkAiOff');
   box.hidden = !off;
   if (off) {
-    $('#talkAiOffText').textContent = 'AI会話には GAS の接続が必要です。設定で GAS の URL と合言葉を入れると、AI が相手役になって返事と添削をします。音読・シャドーイングと瞬間英作文は、接続しなくても使えます。';
+    $('#talkAiOffText').textContent = homeGas()
+      ? 'AI会話には GAS の接続が必要です。先生は「先生としてログイン」で教員パスワードを入れるとつながります。生徒は、先生から配られた参加リンクを開いてください。音読・シャドーイングと瞬間英作文は、接続しなくても使えます。'
+      : 'AI会話には GAS の接続が必要です。設定で GAS の URL と合言葉を入れると、AI が相手役になって返事と添削をします。音読・シャドーイングと瞬間英作文は、接続しなくても使えます。';
+    $('#talkAiOffOpen').textContent = homeGas() ? '先生としてログイン' : '設定を開く';
   }
   const ivIdle = !!talk.scenario.passage && (!talk.iv.started || talk.iv.done);
   const cafeIdle = cafeOn() && (!talk.cf.started || talk.cf.done);
@@ -4596,7 +4789,7 @@ function beginPairTurn(w) {
   pair.cur = w;
   const my = pair.gen;
   pair.handle = listen({
-    continuous: true, persist: true,
+    continuous: true, persist: true, keepHidden: true,
     onInterim: (t) => {
       if (my !== pair.gen) return;
       turn.text = t;
@@ -4619,10 +4812,15 @@ function beginPairTurn(w) {
         if (!pair.onStopped && pair.phase === 'live') { beginPairTurn(pair.next || w); return; }
       }
       if (pair.onStopped) { const f = pair.onStopped; pair.onStopped = null; f(); return; }
-      if (r.error && FATAL_MIC.includes(r.error)) { pairEnd('mic'); return; }
+      // 'restart-refused': iPhone/Safari would not restart on its own (no tap). The mic is fine; the speaker just taps again.
+      if (r.error && r.error !== 'restart-refused' && FATAL_MIC.includes(r.error)) { pairEnd('mic'); return; }
       if (pair.next && pair.phase === 'live') { beginPairTurn(pair.next); return; }
       renderPairBtns();
-      if (!asked && pair.phase === 'live') $('#pairStateText').textContent = '文字起こしが止まりました。話す人が、もう一度自分のボタンを押してください。';
+      if (!asked && pair.phase === 'live') {
+        $('#pairStateText').textContent = r.error === 'hidden'
+          ? 'ほかの画面に切り替わったので、文字起こしを止めました。話す人が、もう一度自分のボタンを押してください。'
+          : '文字起こしが止まりました。話す人が、もう一度自分のボタンを押してください。';
+      }
     },
   });
   renderPairBtns();
@@ -5009,11 +5207,15 @@ function setGate(on) {
 }
 function setWho(w) {
   if (w) store.set('who', w); else store.del('who');
+  if (!w && who && who.role === 'teacher') dropLoginConnection();
   location.reload(); // reload so per-person results and queues are read for the new person
 }
 function identityInvalid(code) {
+  const wasTeacher = !!(who && who.role === 'teacher');
   who = null;
   store.del('who');
+  // A teacher whose password was reissued or deleted loses this device's connection too, if the password made it.
+  if (wasTeacher && dropLoginConnection()) { server = { classMode: false }; updateAIUI(); openLogin(errText({ code }), { closable: true, teacher: true }); return; }
   renderWho();
   openLogin(errText({ code }), { closable: !server.classMode });
 }
@@ -5035,16 +5237,17 @@ function renderWho() {
   if (who) $('#whoText').textContent = who.role === 'teacher' ? teacherLabel() : who.name + (who.cls ? ' · ' + who.cls : '');
   $('#tabbtn-assign').hidden = !(who && who.role === 'student');
   $('#tabbtn-teacher').hidden = !(who && who.role === 'teacher');
-  $('#whoSetup').hidden = !aiUsable();
+  $('#whoSetup').hidden = !(aiUsable() || homeGas());
   $('#gasForm').hidden = !!(who && who.role === 'student');
   $('#whoStatus').textContent = !who
-    ? (server.classMode ? 'まだログインしていません。' : 'ログインせずに使っています。名簿に生徒がいないあいだは、ログインなしで使えます。')
+    ? (!aiUsable() ? '先生は教員パスワードでログインすると、この端末が GAS につながり、AI と記録が使えるようになります。'
+      : server.classMode ? 'まだログインしていません。' : 'ログインせずに使っています。名簿に生徒がいないあいだは、ログインなしで使えます。')
     : who.role === 'teacher' ? teacherLabel() + 'としてログインしています。' : who.name + '(' + who.cls + ')として練習しています。';
-  $('#whoSwitch').textContent = who ? '利用者を切り替える' : (server.classMode ? 'ログインする' : '先生としてログイン');
+  $('#whoSwitch').textContent = who ? '利用者を切り替える' : (server.classMode && aiUsable() ? 'ログインする' : '先生としてログイン');
   $('#whoLogout').hidden = !who;
 }
 $('#whoPill').addEventListener('click', () => openLogin('', { closable: true }));
-$('#whoSwitch').addEventListener('click', () => { toggleSettings(false); openLogin('', { closable: true, teacher: !who && !server.classMode }); });
+$('#whoSwitch').addEventListener('click', () => { toggleSettings(false); openLogin('', { closable: true, teacher: !who && (!server.classMode || !aiUsable()) }); });
 $('#whoLogout').addEventListener('click', () => setWho(null));
 $('#loginLogout').addEventListener('click', () => setWho(null));
 $('#loginClose').addEventListener('click', () => { $('#loginPanel').hidden = true; setGate(false); });
@@ -5063,6 +5266,13 @@ async function openLogin(msg, opts) {
   login.pick = null;
   $('#loginConfirm').hidden = true;
   panel.scrollIntoView({ block: 'start' });
+  if (!aiUsable() && homeGas()) {
+    $('#loginTitle').textContent = '先生としてログイン';
+    $('#loginClasses').innerHTML = '';
+    $('#loginNames').innerHTML = '<p class="fine" style="grid-column:1/-1">教員パスワードを下に入れると、この端末が GAS につながり、AI会話・添削と記録が使えるようになります。生徒は、先生から配られた参加リンクを開いてください。</p>';
+    $('#teacherLogin').open = true;
+    return;
+  }
   if (!aiUsable()) { $('#loginMsg').textContent = '先に設定で GAS に接続してください。'; return; }
   $('#loginNames').innerHTML = '<p class="fine">名簿を読み込んでいます…</p>';
   try {
@@ -5121,7 +5331,7 @@ $('#teacherForm').addEventListener('submit', async (e) => {
   $('#teacherGo').disabled = true;
   $('#teacherMsg').textContent = '確認しています…';
   try {
-    const r = await gasCall('teacherLogin', { password: pw });
+    const r = aiUsable() || !homeGas() ? await gasCall('teacherLogin', { password: pw }) : await teacherLoginHome(pw);
     if (r.sheetUrl) store.set('sheetUrl', r.sheetUrl);
     // A GAS from before teacher accounts sends no admin flag: its only password is the admin's.
     setWho({ role: 'teacher', session: r.session, admin: r.admin !== false, name: r.name || '' });
