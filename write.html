@@ -9,7 +9,97 @@
 <meta name="apple-mobile-web-app-title" content="WriteLoop">
 <meta name="theme-color" content="#F4F3F8" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#110F18" media="(prefers-color-scheme: dark)">
-<script defer src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+/* Built-in offline QR Code generator (Byte mode, EC Level M, Versions 1-16, up to 450 bytes) */
+(function(){
+  const RS_M=[[1,26,16],[1,44,28],[1,70,44],[2,50,32],[2,67,43],[4,43,27],[4,49,31],[2,60,38,2,61,39],[3,58,36,2,59,37],[4,69,43,1,70,44],[1,80,50,4,81,51],[6,58,36,2,59,37],[8,59,37,1,60,38],[4,64,40,5,65,41],[5,65,41,5,66,42],[7,73,45,3,74,46]];
+  const AP=[[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50],[6,30,54],[6,32,58],[6,34,62],[6,26,46,66],[6,26,48,70],[6,26,50,74]];
+  const EXP=new Array(512),LOG=new Array(256);
+  for(let i=0,x=1;i<255;i++){EXP[i]=x;LOG[x]=i;x=(x<<1)^(x&128?0x11d:0);}
+  for(let i=255;i<512;i++)EXP[i]=EXP[i-255];
+  const mul=(a,b)=>(a&&b?EXP[LOG[a]+LOG[b]]:0);
+  const rsRem=(data,ec)=>{
+    let g=[1];
+    for(let i=0;i<ec;i++){const ng=new Array(g.length+1).fill(0);for(let j=0;j<g.length;j++){ng[j]^=g[j];ng[j+1]^=mul(g[j],EXP[i]);}g=ng;}
+    const rem=new Array(ec).fill(0);
+    for(const b of data){const f=b^rem[0];rem.shift();rem.push(0);for(let j=0;j<ec;j++)rem[j]^=mul(g[j+1],f);}
+    return rem;
+  };
+  const blen=(v)=>{let n=0;while(v){n++;v>>>=1;}return n;};
+  const bchFmt=(d)=>{let x=d<<10;while(blen(x)>=11)x^=0x537<<(blen(x)-11);return((d<<10)|x)^0x5412;};
+  const bchVer=(v)=>{let x=v<<12;while(blen(x)>=13)x^=0x1f25<<(blen(x)-13);return(v<<12)|x;};
+  function encodeMatrix(text){
+    const raw=Array.from(new TextEncoder().encode(String(text)));
+    let ver=0,blocks=[];
+    for(let v=1;v<=16;v++){
+      const r=RS_M[v-1],bs=[];
+      for(let i=0;i<r.length;i+=3)for(let k=0;k<r[i];k++)bs.push([r[i+1],r[i+2]]);
+      const cap=bs.reduce((s,b)=>s+b[1],0),lb=v<10?8:16;
+      if(4+lb+raw.length*8<=cap*8){ver=v;blocks=bs;break;}
+    }
+    if(!ver)throw new Error('QR text too long');
+    const cap=blocks.reduce((s,b)=>s+b[1],0),lb=ver<10?8:16,bits=[];
+    const put=(val,ln)=>{for(let i=ln-1;i>=0;i--)bits.push((val>>i)&1);};
+    put(4,4);put(raw.length,lb);raw.forEach((b)=>put(b,8));
+    for(let i=0,m=Math.min(4,cap*8-bits.length);i<m;i++)bits.push(0);
+    while(bits.length%8)bits.push(0);
+    const bytes=[];
+    for(let i=0;i<bits.length;i+=8){let v=0;for(let j=0;j<8;j++)v=(v<<1)|bits[i+j];bytes.push(v);}
+    for(let pi=0;bytes.length<cap;pi++)bytes.push(pi%2===0?0xec:0x11);
+    const dcB=[],ecB=[];let off=0;
+    for(const[tc,dc]of blocks){const d=bytes.slice(off,off+dc);off+=dc;dcB.push(d);ecB.push(rsRem(d,tc-dc));}
+    const fin=[],maxD=Math.max(...dcB.map((d)=>d.length)),maxE=Math.max(...ecB.map((e)=>e.length));
+    for(let i=0;i<maxD;i++)for(const d of dcB)if(i<d.length)fin.push(d[i]);
+    for(let i=0;i<maxE;i++)for(const e of ecB)if(i<e.length)fin.push(e[i]);
+    const n=ver*4+17,mat=Array.from({length:n},()=>new Array(n).fill(null));
+    const finder=(r,c)=>{for(let dr=-1;dr<=7;dr++)for(let dc=-1;dc<=7;dc++){const rr=r+dr,cc=c+dc;if(rr>=0&&rr<n&&cc>=0&&cc<n)mat[rr][cc]=dr>=0&&dr<=6&&dc>=0&&dc<=6&&(dr===0||dr===6||dc===0||dc===6||(dr>=2&&dr<=4&&dc>=2&&dc<=4));}};
+    finder(0,0);finder(n-7,0);finder(0,n-7);
+    const maxp=n-8;
+    for(const r of AP[ver-1])for(const c of AP[ver-1]){
+      if((c<=8&&(r<=8||r>=maxp))||(c>=maxp&&r<=8))continue;
+      for(let dr=-2;dr<=2;dr++)for(let dc=-2;dc<=2;dc++)mat[r+dr][c+dc]=Math.max(Math.abs(dr),Math.abs(dc))!==1;
+    }
+    for(let i=8;i<n-8;i++){if(mat[6][i]===null)mat[6][i]=i%2===0;if(mat[i][6]===null)mat[i][6]=i%2===0;}
+    for(let i=0;i<15;i++){mat[i<6?i:i<8?i+1:n-15+i][8]=false;mat[8][i<8?n-i-1:i<9?15-i:14-i]=false;}
+    mat[n-8][8]=true;
+    if(ver>=7){const vb=bchVer(ver);for(let i=0;i<18;i++){const bit=((vb>>i)&1)===1;mat[Math.floor(i/3)][(i%3)+n-11]=bit;mat[(i%3)+n-11][Math.floor(i/3)]=bit;}}
+    let bi=0,inc=-1,row=n-1;const tb=fin.length*8;
+    for(let col=n-1;col>0;col-=2){
+      if(col===6)col--;
+      for(;;){
+        for(let c=0;c<2;c++){
+          const cc=col-c;
+          if(mat[row][cc]===null){
+            let dark=bi<tb?((fin[bi>>3]>>(7-(bi&7)))&1)===1:false;bi++;
+            if((row+cc)%2===0)dark=!dark;
+            mat[row][cc]=dark;
+          }
+        }
+        row+=inc;if(row<0||row>=n){row-=inc;inc=-inc;break;}
+      }
+    }
+    const fb=bchFmt(0);
+    for(let i=0;i<15;i++){const mod=((fb>>i)&1)===1;mat[i<6?i:i<8?i+1:n-15+i][8]=mod;mat[8][i<8?n-i-1:i<9?15-i:14-i]=mod;}
+    return mat;
+  }
+  function QRCode(el,opts){
+    const o=typeof opts==='string'?{text:opts}:(opts||{});
+    const mat=encodeMatrix(o.text||''),n=mat.length,pad=2,tot=n+pad*2,size=o.width||220;
+    const cv=document.createElement('canvas');cv.width=cv.height=size;
+    const ctx=cv.getContext('2d');
+    ctx.fillStyle=o.colorLight||'#ffffff';ctx.fillRect(0,0,size,size);
+    ctx.fillStyle=o.colorDark||'#000000';
+    for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(mat[r][c]){
+      const x0=Math.round(((c+pad)*size)/tot),y0=Math.round(((r+pad)*size)/tot);
+      const x1=Math.round(((c+pad+1)*size)/tot),y1=Math.round(((r+pad+1)*size)/tot);
+      ctx.fillRect(x0,y0,Math.max(1,x1-x0),Math.max(1,y1-y0));
+    }
+    el.innerHTML='';el.appendChild(cv);
+  }
+  QRCode.CorrectLevel={L:1,M:0,Q:3,H:2};
+  window.QRCode=QRCode;
+})();
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;700&family=Literata:opsz,wght@7..72,400;7..72,600&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
@@ -84,6 +174,7 @@ button:disabled { cursor: not-allowed; opacity: 0.5; }
 .lines i { display: block; height: 4px; border-radius: 2px; background: var(--accent); }
 .lines i:nth-child(1) { width: 26px; } .lines i:nth-child(2) { width: 19px; } .lines i:nth-child(3) { width: 23px; } .lines i:nth-child(4) { width: 11px; }
 .wordmark { font: 700 26px/1 var(--font-display); letter-spacing: -0.02em; }
+.wordmark .ver { display: inline-block; vertical-align: middle; margin-left: 6px; padding: 2px 6px; border: 1px solid var(--line); border-radius: 6px; font: 700 11px/1.2 var(--font-body); letter-spacing: 0.04em; color: var(--ink-2); }
 .brand small { display: block; font-size: var(--fs-xs); color: var(--ink-2); letter-spacing: 0.04em; margin-top: 3px; }
 .top-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .pill { display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); font-size: var(--fs-sm); color: var(--ink-2); white-space: nowrap; }
@@ -399,6 +490,48 @@ body.gated .toolbar, body.gated .panel, body.gated .foot { display: none !import
 @media (prefers-reduced-motion: reduce) {
   .typing i { animation: none; opacity: .7; }
 }
+
+/* ---------- touch target 44px, teacher meta bar & hierarchical submenu picker ---------- */
+#settingsBtn, button.pill, a.pill { min-height: 44px; padding-inline: 14px; }
+.t-meta-bar { display: flex; flex-wrap: wrap; gap: 6px 14px; padding: 10px 14px; border-radius: 10px; background: var(--surface); border: 1px solid var(--line); font-size: var(--fs-xs); color: var(--ink-2); }
+.t-meta-bar b { color: var(--ink); font-variant-numeric: tabular-nums; }
+.t-meta-bar .warn-txt { color: var(--miss); font-weight: 700; }
+
+.tsel-native { position: absolute !important; width: 1px !important; height: 1px !important; opacity: 0 !important; pointer-events: none !important; }
+.tsel { position: relative; flex: 1 1 260px; min-width: 0; max-width: 100%; }
+.tsel-btn {
+  width: 100%; min-height: 44px; padding: 8px 12px; border-radius: 10px;
+  border: 1px solid var(--line); background: var(--surface);
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  font-weight: 700; font-size: 14px; text-align: left;
+}
+.tsel-btn:hover:not(:disabled) { border-color: var(--accent); }
+.tsel-btn .tsel-cur { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tsel-btn .tsel-caret { flex: none; font-size: 11px; color: var(--ink-2); transition: transform .15s; }
+.tsel[data-open="true"] .tsel-caret { transform: rotate(180deg); }
+.tsel-panel {
+  position: absolute; z-index: 40; top: calc(100% + 6px); left: 0; right: 0;
+  min-width: min(340px, 92vw); max-height: min(65vh, 460px); overflow-y: auto;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+  box-shadow: var(--shadow); padding: 6px; display: grid; gap: 4px;
+}
+.tsel-grp { border: 1px solid var(--line); border-radius: 9px; background: var(--bg); overflow: hidden; }
+.tsel-grp > summary {
+  list-style: none; cursor: pointer; padding: 9px 12px; font-weight: 700; font-size: 13px;
+  color: var(--ink); display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  background: var(--surface-2); user-select: none;
+}
+.tsel-grp > summary::-webkit-details-marker { display: none; }
+.tsel-grp > summary::after { content: "▸"; font-size: 12px; color: var(--ink-2); transition: transform .15s; }
+.tsel-grp[open] > summary::after { transform: rotate(90deg); }
+.tsel-grp-cnt { font-weight: 400; font-size: 11px; color: var(--ink-2); margin-left: auto; margin-right: 6px; }
+.tsel-items { display: grid; padding: 4px; gap: 2px; }
+.tsel-opt {
+  width: 100%; border: 0; background: transparent; padding: 8px 10px; border-radius: 7px;
+  text-align: left; font-size: 14px; font-weight: 500; line-height: 1.4; overflow-wrap: anywhere;
+}
+.tsel-opt:hover { background: var(--accent-soft); }
+.tsel-opt[aria-selected="true"] { background: var(--accent); color: var(--accent-ink); font-weight: 700; }
 </style>
 </head>
 <body>
@@ -407,7 +540,7 @@ body.gated .toolbar, body.gated .panel, body.gated .foot { display: none !import
     <div class="brand">
       <span class="lines" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
       <div>
-        <div class="wordmark">WriteLoop</div>
+        <div class="wordmark">WriteLoop<span class="ver">Ver1.2</span></div>
         <small>書いて、ヒントで直して、また書く。英語ライティング練習</small>
       </div>
     </div>
@@ -671,6 +804,7 @@ body.gated .toolbar, body.gated .panel, body.gated .foot { display: none !import
       </div>
     </div>
     <p class="fine" id="tStatus" aria-live="polite"></p>
+    <div class="t-meta-bar" id="tMetaBar" hidden></div>
 
     <div class="tsec" id="tsec-assign">
       <div class="actions"><button type="button" class="btn primary" id="twNew">課題を配信する</button></div>
@@ -1029,20 +1163,45 @@ function dropLoginConnection() {
   AI.mode = 'none'; AI.note = ''; AI.sheetUrl = '';
   return true;
 }
+const APP_VER = '1.2.0', MIN_GAS_VER = '1.2.0';
+let gasVersion = '';
+const verOlder = (v, min) => {
+  if (!v) return true;
+  const a = String(v).split('.').map(Number), b = String(min).split('.').map(Number);
+  for (let i = 0; i < 3; i++) { if ((a[i] || 0) < (b[i] || 0)) return true; if ((a[i] || 0) > (b[i] || 0)) return false; }
+  return false;
+};
+const RETRYABLE_CODES = ['network', 'bad_response', 'rate_limited', 'server_error', 'upstream_error'];
+const waitMs = (ms, signal) => new Promise((res, rej) => {
+  const t = setTimeout(res, ms);
+  if (signal) signal.addEventListener('abort', () => { clearTimeout(t); rej({ code: 'cancelled' }); }, { once: true });
+});
+
 const idParams = () => (who && who.role === 'teacher' ? { session: who.session } : who && who.role === 'student' ? { sid: who.sid } : {});
 async function gasCall(action, payload, signal) {
   if (!conn.url || !conn.token) throw { code: 'no_ai' };
-  let res, data;
-  try {
-    // A plain-text body keeps this a "simple" request, so the browser skips the CORS preflight that GAS cannot answer.
-    res = await fetch(conn.url, { method: 'POST', body: JSON.stringify(Object.assign({ action, token: conn.token }, idParams(), payload || {})), redirect: 'follow', signal });
-  } catch (e) {
-    if (e && e.name === 'AbortError') throw { code: 'cancelled' };
-    throw { code: 'network' };
+  const body = JSON.stringify(Object.assign({ action, token: conn.token, clientVersion: APP_VER }, idParams(), payload || {}));
+  for (let attempt = 0; attempt < 2; attempt++) {
+    let res, data;
+    try {
+      res = await fetch(conn.url, { method: 'POST', body, redirect: 'follow', signal });
+      try { data = await res.json(); } catch (e) {
+        if (e && e.name === 'AbortError') throw { code: 'cancelled' };
+        throw { code: 'bad_response' };
+      }
+      if (data && data.version) gasVersion = String(data.version);
+      if (!data || data.ok !== true) throw { code: (data && data.code) || 'upstream_error' };
+      return data;
+    } catch (err) {
+      if (err && err.name === 'AbortError') throw { code: 'cancelled' };
+      const code = (err && err.code) || 'network';
+      if (attempt === 0 && RETRYABLE_CODES.includes(code)) {
+        await waitMs(1400 + Math.floor(Math.random() * 1000), signal);
+        continue;
+      }
+      throw { code };
+    }
   }
-  try { data = await res.json(); } catch (e) { throw { code: 'bad_response' }; }
-  if (!data || data.ok !== true) throw { code: (data && data.code) || 'upstream_error' };
-  return data;
 }
 
 function errText(e) {
@@ -1053,7 +1212,7 @@ function errText(e) {
     case 'home_login_unsupported': return 'GAS がまだ、パスワードだけのログインに対応していません。管理者が Code.gs を新しくするまでは、参加リンクを開いてからログインしてください。';
     case 'network': return 'GAS に接続できませんでした。ネットワークを確認して、もう一度試してください。';
     case 'bad_response': return AI.mode === 'gas'
-      ? 'GAS が混み合っているか、一時的に応答しませんでした。少し待ってから、もう一度試してください。'
+      ? 'アクセスが集中しています。少し待ってから、もう一度押してください。'
       : 'GAS から正しい返事が来ませんでした。URL が「/exec」で終わっているか、デプロイの「アクセスできるユーザー」が「全員」になっているか確認してください。';
     case 'server_error': return 'GAS でエラーが起きました。少し待ってから、もう一度試してください。続くときは先生に知らせてください。';
     case 'bad_request': return 'GAS がこの操作を受け付けませんでした。GAS の Code.gs が WriteLoop に対応した新しい版か確認してください(先生向け)。';
@@ -1061,7 +1220,7 @@ function errText(e) {
     case 'no_token_set': return 'GAS に合言葉がまだありません。GAS のエディタで関数「setup」を一度実行してください。';
     case 'no_key': return 'GAS に Anthropic の API キーが設定されていません。スクリプト プロパティに ANTHROPIC_API_KEY を追加してください。';
     case 'auth': return 'GAS に保存した API キーが受け付けられませんでした。ANTHROPIC_API_KEY の値を確認してください。';
-    case 'rate_limited': return 'AI へのリクエストが集中しています。少し時間をおいてから、もう一度送ってください。';
+    case 'rate_limited': return 'AI が混み合っています。5〜10秒ほど待ってから、もう一度押してください。';
     case 'daily_limit': return '今日の AI 利用回数の上限に達しました。上限は GAS のスクリプト プロパティ DAILY_LIMIT で変えられます。';
     case 'student_limit': return '今日の AI の利用回数の上限に達しました(SpeakLoop と合わせた回数です)。明日また使えます。ディクテーションは、このまま使えます。';
     case 'too_long': return '英文が長すぎます(4000字まで)。短くしてから提出してください。';
@@ -1246,7 +1405,7 @@ async function loadLibrary(force) {
   lib.msg = 'ライブラリを読み込んでいます…';
   renderSources();
   try {
-    const r = await gasCall('sentences', { app: 'write' });
+    const r = await gasCall('sentences', { app: 'write', refresh: !!force });
     lib.sets = Array.isArray(r.sets) ? r.sets : [];
     if (Array.isArray(r.rubrics)) lib.rubrics = r.rubrics;
     if (r.defaults) lib.defaults = r.defaults;
@@ -1708,8 +1867,8 @@ function renderEssaySelect() {
   const asgs = wa.list.filter((a) => a.kind === '英作文');
   let html = '';
   if (asgs.length) html += '<optgroup label="課題">' + asgs.map((a) => '<option value="a:' + esc(a.id) + '">' + esc(a.title) + '</option>').join('') + '</optgroup>';
-  lib.sets.filter((s) => (s.write || []).length).forEach((s) => {
-    html += '<optgroup label="ライブラリ: ' + esc(s.name) + '">' + s.write.map((w) => '<option value="lib:' + esc(s.name) + '|' + hashText(w.q) + '">' + esc(w.q.length > 70 ? w.q.slice(0, 68) + '…' : w.q) + '</option>').join('') + '</optgroup>';
+  lib.sets.filter((s) => (s.write || []).length).slice().reverse().forEach((s) => {
+    html += '<optgroup label="ライブラリ: ' + esc(s.name) + '">' + s.write.slice().reverse().map((w) => '<option value="lib:' + esc(s.name) + '|' + hashText(w.q) + '">' + esc(w.q.length > 70 ? w.q.slice(0, 68) + '…' : w.q) + '</option>').join('') + '</optgroup>';
   });
   html += '<optgroup label="標準のお題">' + STD_PROMPTS.map((p, i) => '<option value="std:' + i + '">' + esc(p.q) + '</option>').join('') + '</optgroup>';
   html += '<option value="custom">自分でお題を入れる</option>';
@@ -1776,7 +1935,7 @@ if (!Array.isArray(rd.pasted)) rd.pasted = [];
 const rdFlow = WFlow($('#rdFlow'), writeHooks('rd', () => null));
 function libPassages() {
   const out = [];
-  lib.sets.forEach((s) => (s.passages || []).forEach((p) => out.push({ set: s.name, title: p.title, paras: p.paras || [] })));
+  lib.sets.slice().reverse().forEach((s) => (s.passages || []).slice().reverse().forEach((p) => out.push({ set: s.name, title: p.title, paras: p.paras || [] })));
   return out;
 }
 function renderReadSelect() {
@@ -1784,13 +1943,13 @@ function renderReadSelect() {
   const asgs = wa.list.filter((a) => a.kind === '要約' || a.kind === '感想');
   let html = '';
   if (asgs.length) html += '<optgroup label="課題">' + asgs.map((a) => '<option value="a:' + esc(a.id) + '">' + esc(KIND_LABEL[a.kind]) + ': ' + esc(a.title) + '</option>').join('') + '</optgroup>';
-  const byset = {};
-  libPassages().forEach((p) => { (byset[p.set] = byset[p.set] || []).push(p); });
-  Object.keys(byset).forEach((s) => {
-    html += '<optgroup label="ライブラリ: ' + esc(s) + '">' + byset[s].map((p) => '<option value="lib:' + esc(s) + '|' + esc(p.title) + '">' + esc(p.title) + '(' + p.paras.length + '段落)</option>').join('') + '</optgroup>';
-  });
   if (rd.pasted.length) html += '<optgroup label="貼り付けた英文">' + rd.pasted.map((p) => '<option value="paste:' + esc(p.id) + '">' + esc(p.title) + '</option>').join('') + '</optgroup>';
-  html += '<option value="sample">' + esc(SAMPLE_PASSAGE.title) + '</option>';
+  const byset = new Map();
+  libPassages().forEach((p) => { if (!byset.has(p.set)) byset.set(p.set, []); byset.get(p.set).push(p); });
+  byset.forEach((items, s) => {
+    html += '<optgroup label="ライブラリ: ' + esc(s) + '">' + items.map((p) => '<option value="lib:' + esc(s) + '|' + esc(p.title) + '">' + esc(p.title) + '(' + p.paras.length + '段落)</option>').join('') + '</optgroup>';
+  });
+  html += '<optgroup label="サンプル"><option value="sample">' + esc(SAMPLE_PASSAGE.title) + '</option></optgroup>';
   sel.innerHTML = html;
   if (!$$('option', sel).some((o) => o.value === rd.src)) rd.src = asgs.length ? 'a:' + asgs[0].id : 'sample';
   sel.value = rd.src;
@@ -2007,10 +2166,13 @@ function renderDictSelect() {
   const asgs = wa.list.filter((a) => a.kind === 'ディクテーション');
   let html = '';
   if (asgs.length) html += '<optgroup label="課題">' + asgs.map((a) => '<option value="a:' + esc(a.id) + '">' + esc(a.title) + '</option>').join('') + '</optgroup>';
-  const shadowSets = lib.sets.filter((s) => (s.shadow || []).length);
-  if (shadowSets.length) html += '<optgroup label="ライブラリの短文">' + shadowSets.map((s) => '<option value="sh:' + esc(s.name) + '">' + esc(s.name) + '(' + s.shadow.length + '文)</option>').join('') + '</optgroup>';
-  const ps = libPassages();
-  if (ps.length) html += '<optgroup label="ライブラリの長文">' + ps.map((p) => '<option value="pas:' + esc(p.set) + '|' + esc(p.title) + '">' + esc(p.set + ' / ' + p.title) + '</option>').join('') + '</optgroup>';
+  const shadowSets = lib.sets.filter((s) => (s.shadow || []).length).slice().reverse();
+  if (shadowSets.length) html += '<optgroup label="短文セット(新しい順)">' + shadowSets.map((s) => '<option value="sh:' + esc(s.name) + '">' + esc(s.name) + '(' + s.shadow.length + '文)</option>').join('') + '</optgroup>';
+  const psBySet = new Map();
+  libPassages().forEach((p) => { if (!psBySet.has(p.set)) psBySet.set(p.set, []); psBySet.get(p.set).push(p); });
+  psBySet.forEach((items, s) => {
+    html += '<optgroup label="長文: ' + esc(s) + '">' + items.map((p) => '<option value="pas:' + esc(p.set) + '|' + esc(p.title) + '">' + esc(p.title) + '</option>').join('') + '</optgroup>';
+  });
   html += '<optgroup label="標準の英文">' + Object.keys(STD_DICT).map((L) => '<option value="std:' + L + '">' + L + '(' + STD_DICT[L].length + '文)</option>').join('') + '</optgroup>';
   sel.innerHTML = html;
   if (!$$('option', sel).some((o) => o.value === dc.src)) { dc.src = asgs.length ? 'a:' + asgs[0].id : 'std:初級'; dc.idx = 0; }
@@ -2105,6 +2267,7 @@ function checkDict() {
   dcPending.push({ ts: new Date().toISOString(), assign: a ? a.id : '', title: src.title, i: dc.idx, target: item.en, text: typed, score: r.score, plays: dc.plays });
   if (dcPending.length > 300) dcPending = dcPending.slice(-300);
   wst.set(ukey('dcPending'), dcPending);
+  if (dcPending.length >= 240) $('#dcMsg').textContent = 'まだ送信されていない記録が ' + dcPending.length + ' 件たまっています(300件を超えると古いものから消えます)。接続を確認してください。';
   flushDict();
   renderDict();
   if (a) renderAssignments();
@@ -2418,6 +2581,26 @@ function renderTeacher() {
   ['assign', 'rubric', 'lib', 'roster'].forEach((k) => { $('#tsec-' + k).hidden = k !== tch.sub; });
   const d = tch.data;
   if (!d) return;
+  const bar = $('#tMetaBar'), notes = [];
+  if (verOlder(gasVersion, MIN_GAS_VER)) {
+    notes.push('<span class="warn-txt">GAS の Code.gs が古い版です(' + esc(gasVersion || '版番号なし') + ')。Code.gs を Ver ' + MIN_GAS_VER + ' に更新して再デプロイしてください。</span>');
+  }
+  if (d.usage) {
+    const u = d.usage;
+    notes.push('今日のAI利用: <b>' + (u.todayCount || 0) + '</b> / ' + u.dailyLimit + '回' +
+      (u.costUsd ? ' (概算 <b>$' + Number(u.costUsd).toFixed(3) + '</b> · キャッシュ読込 ' + (u.cacheReadTokens || 0).toLocaleString() + ' tok)' : ''));
+  }
+  if (d.libraryMeta) {
+    const m = d.libraryMeta;
+    notes.push(m.truncated
+      ? '<span class="warn-txt">練習文シートが上限(' + m.limit.toLocaleString() + '行)を超えています(現在 ' + m.rows.toLocaleString() + '行)。下の行は読まれていません。</span>'
+      : '練習文シート: <b>' + m.rows.toLocaleString() + '</b> / ' + m.limit.toLocaleString() + '行');
+  }
+  if (bar) {
+    bar.hidden = !notes.length;
+    bar.innerHTML = notes.map((s) => '<span>' + s + '</span>').join('<span>·</span>');
+  }
+
   $('#setNames').innerHTML = lib.sets.map((x) => '<option value="' + esc(x.name) + '"></option>').join('');
   $('#classNames').innerHTML = (d.classes || []).map((c) => '<option value="' + esc(c.name) + '"></option>').join('');
   renderTW(); renderTR(); renderTL(); renderTS();
@@ -2568,12 +2751,21 @@ function defaultsFromList(list) {
   return { '英作文': pick('英作文', '英作文'), '要約': pick('要約', '要約'), '感想': pick('感想', '感想') };
 }
 function twLibOptions(kind) {
+  const setsRev = lib.sets.slice().reverse();
   if (kind === '英作文') {
-    return lib.sets.flatMap((s) => (s.write || []).map((w) => ({ v: 'w:' + s.name + '|' + hashText(w.q), label: s.name + ' / ' + (w.q.length > 60 ? w.q.slice(0, 58) + '…' : w.q), item: w })));
+    return setsRev.flatMap((s) => (s.write || []).slice().reverse().map((w) => ({
+      group: s.name, v: 'w:' + s.name + '|' + hashText(w.q),
+      label: w.q.length > 60 ? w.q.slice(0, 58) + '…' : w.q, item: w,
+    })));
   }
-  const ps = libPassages().map((p) => ({ v: 'p:' + p.set + '|' + p.title, label: p.set + ' / ' + p.title + '(' + p.paras.length + '段落)', item: p }));
+  const ps = libPassages().map((p) => ({
+    group: '長文: ' + p.set, v: 'p:' + p.set + '|' + p.title,
+    label: p.title + '(' + p.paras.length + '段落)', item: p,
+  }));
   if (kind !== 'ディクテーション') return ps;
-  return ps.concat(lib.sets.filter((s) => (s.shadow || []).length).map((s) => ({ v: 'sh:' + s.name, label: s.name + ' / 短文 ' + s.shadow.length + '文', item: s })));
+  return ps.concat(setsRev.filter((s) => (s.shadow || []).length).map((s) => ({
+    group: '短文セット(新しい順)', v: 'sh:' + s.name, label: s.name + ' (' + s.shadow.length + '文)', item: s,
+  })));
 }
 function openTwForm() {
   $('#twForm').hidden = false;
@@ -2590,7 +2782,13 @@ function openTwForm() {
 function closeTwForm() { $('#twForm').hidden = true; $('#twNew').hidden = false; $('#twForm').reset(); }
 function fillTwLib() {
   const opts = twLibOptions(tch.kind);
-  $('#twLib').innerHTML = '<option value="">(ライブラリから選ばない)</option>' + opts.map((o) => '<option value="' + esc(o.v) + '">' + esc(o.label) + '</option>').join('');
+  const groups = new Map();
+  opts.forEach((o) => { const g = o.group || '一覧'; if (!groups.has(g)) groups.set(g, []); groups.get(g).push(o); });
+  let html = '<option value="">(ライブラリから選ばない)</option>';
+  groups.forEach((items, g) => {
+    html += '<optgroup label="' + esc(g) + '">' + items.map((o) => '<option value="' + esc(o.v) + '">' + esc(o.label) + '</option>').join('') + '</optgroup>';
+  });
+  $('#twLib').innerHTML = html;
   $('#twLibLabel').textContent = tch.kind === '英作文' ? 'ライブラリのお題から選ぶ(ないときは下に書きます)' : 'ライブラリの英文から選ぶ(ないときは下に貼り付けます)';
 }
 function fillTwRubrics() {
@@ -2900,7 +3098,97 @@ $('#joinQrBtn').addEventListener('click', () => {
   } else box.textContent = 'QRコードの部品を読み込めませんでした。リンクをコピーして配ってください。';
 });
 
+
+/* ================= expandable submenu picker ================= */
+function upgradeTreeSelects(ids) {
+  const instances = [];
+  const closeAll = (except) => instances.forEach((inst) => { if (inst !== except) inst.close(); });
+  document.addEventListener('click', (e) => { if (!e.target.closest('.tsel')) closeAll(null); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeAll(null); });
+
+  ids.forEach((id) => {
+    const sel = document.getElementById(id);
+    if (!sel) return;
+    sel.classList.add('tsel-native');
+    const wrap = document.createElement('div');
+    wrap.className = 'tsel';
+    wrap.innerHTML =
+      '<button type="button" class="tsel-btn" aria-haspopup="listbox" aria-expanded="false">' +
+        '<span class="tsel-cur"></span><span class="tsel-caret" aria-hidden="true">▼</span>' +
+      '</button>' +
+      '<div class="tsel-panel" hidden></div>';
+    sel.parentNode.insertBefore(wrap, sel.nextSibling);
+    const btn = wrap.querySelector('.tsel-btn'), curEl = wrap.querySelector('.tsel-cur'), panel = wrap.querySelector('.tsel-panel');
+
+    const close = () => {
+      wrap.dataset.open = 'false';
+      btn.setAttribute('aria-expanded', 'false');
+      panel.hidden = true;
+    };
+    const pick = (val) => {
+      if (sel.value !== val) {
+        sel.value = val;
+        sel.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+      syncLabel();
+      close();
+      btn.focus();
+    };
+    const syncLabel = () => {
+      wrap.hidden = sel.hidden;
+      btn.disabled = sel.disabled;
+      const opt = sel.options[sel.selectedIndex] || sel.options[0];
+      if (!opt) { curEl.textContent = '選択してください'; return; }
+      const grp = opt.parentElement && opt.parentElement.tagName === 'OPTGROUP' ? opt.parentElement.label : '';
+      const shortGrp = grp.replace(/^ライブラリ:\s*/, '');
+      curEl.textContent = (shortGrp && opt.value ? shortGrp + ' ▸ ' : '') + opt.textContent;
+    };
+    const buildPanel = () => {
+      const curVal = sel.value;
+      let html = '', openedAny = false;
+      Array.from(sel.children).forEach((child, idx) => {
+        if (child.tagName === 'OPTGROUP') {
+          const opts = Array.from(child.children);
+          if (!opts.length) return;
+          const hasCur = opts.some((o) => o.value === curVal);
+          const openAttr = (hasCur || (!curVal && !openedAny && idx <= 1)) ? ' open' : '';
+          if (openAttr) openedAny = true;
+          html += '<details class="tsel-grp"' + openAttr + '>' +
+            '<summary><span>' + esc(child.label) + '</span><span class="tsel-grp-cnt">' + opts.length + '件</span></summary>' +
+            '<div class="tsel-items">' +
+            opts.map((o) => '<button type="button" class="tsel-opt" data-val="' + esc(o.value) + '" aria-selected="' + (o.value === curVal) + '">' + esc(o.textContent) + '</button>').join('') +
+            '</div></details>';
+        } else if (child.tagName === 'OPTION') {
+          html += '<button type="button" class="tsel-opt" data-val="' + esc(child.value) + '" aria-selected="' + (child.value === curVal) + '">' + esc(child.textContent) + '</button>';
+        }
+      });
+      panel.innerHTML = html;
+    };
+    btn.addEventListener('click', () => {
+      if (btn.disabled) return;
+      const willOpen = panel.hidden;
+      closeAll(inst);
+      if (!willOpen) { close(); return; }
+      buildPanel();
+      panel.hidden = false;
+      wrap.dataset.open = 'true';
+      btn.setAttribute('aria-expanded', 'true');
+    });
+    panel.addEventListener('click', (e) => {
+      const b = e.target.closest('.tsel-opt');
+      if (b) pick(b.dataset.val);
+    });
+    const mo = new MutationObserver(syncLabel);
+    mo.observe(sel, { childList: true, subtree: true, attributes: true, attributeFilter: ['disabled', 'hidden'] });
+    sel.addEventListener('change', syncLabel);
+    const inst = { close, syncLabel };
+    instances.push(inst);
+    syncLabel();
+  });
+}
+
 /* ================= boot ================= */
+upgradeTreeSelects(['esSel', 'rdSel', 'dcSel', 'twLib']);
 renderWho();
 renderAssignments();
 renderSources();
