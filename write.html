@@ -1163,7 +1163,7 @@ function dropLoginConnection() {
   AI.mode = 'none'; AI.note = ''; AI.sheetUrl = '';
   return true;
 }
-const APP_VER = '1.2.0', MIN_GAS_VER = '1.2.0';
+const APP_VER = '1.2.1', MIN_GAS_VER = '1.2.0';
 let gasVersion = '';
 const verOlder = (v, min) => {
   if (!v) return true;
@@ -2557,8 +2557,12 @@ async function loadOverview(force, doneMsg) {
   tch.loading = true;
   $('#tStatus').textContent = doneMsg || '読み込んでいます…';
   $('#tRefresh').disabled = true;
+  // GAS can be slow with a long log: say so after 10 s, give up after 90 s instead of waiting forever.
+  const slow = new AbortController();
+  const slowNote = setTimeout(() => { $('#tStatus').textContent = '読み込みに時間がかかっています。もう少しお待ちください…'; }, 10000);
+  const slowStop = setTimeout(() => slow.abort(), 90000);
   try {
-    tch.data = await gasCall('tWOverview', {});
+    tch.data = await gasCall('tWOverview', {}, slow.signal);
     syncTeacher(tch.data.me);
     lib.rubrics = tch.data.rubrics || []; lib.defaults = tch.data.defaults || lib.defaults;
     wst.set('rubrics', lib.rubrics); wst.set('defaults', lib.defaults);
@@ -2566,8 +2570,11 @@ async function loadOverview(force, doneMsg) {
     $('#tStatus').textContent = doneMsg || '';
   } catch (e) {
     handleAIError(e);
-    $('#tStatus').textContent = '読み込めませんでした。' + errText(e);
+    $('#tStatus').textContent = slow.signal.aborted
+      ? 'GAS から90秒たっても返事がありませんでした。「更新」を押してもう一度試してください。'
+      : '読み込めませんでした。' + errText(e);
   } finally {
+    clearTimeout(slowNote); clearTimeout(slowStop);
     tch.loading = false;
     $('#tRefresh').disabled = false;
   }

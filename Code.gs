@@ -38,7 +38,7 @@
  * 初回と、このファイルを貼り替えたときは、エディタで関数「setup」を選んで ▶ 実行 してください。
  */
 
-const GAS_VERSION = '1.2.0';
+const GAS_VERSION = '1.2.1';
 
 const SHEET = {
   log: '練習ログ', lib: '練習文', students: '生徒', assign: '配信', prog: '課題の進捗',
@@ -111,6 +111,7 @@ const W_DEFAULT_TASK = {
 };
 
 let rosterCache_ = null; // 1回のリクエストの中だけで使う
+let ssCache_ = null; // 同上(スプレッドシートを何度も開き直さない)
 
 /* ============ 入口 ============ */
 
@@ -120,6 +121,7 @@ function doGet() {
 
 function doPost(e) {
   rosterCache_ = null;
+  ssCache_ = null;
   try {
     let req;
     try {
@@ -758,7 +760,7 @@ function recentLogRows_() {
 function stats_(who) {
   const ss = getSpreadsheet_();
   const tz = ss.getSpreadsheetTimeZone() || Session.getScriptTimeZone();
-  const fmt = function (d) { return Utilities.formatDate(d, tz, 'yyyy-MM-dd'); };
+  const fmt = dayFmt_(tz);
   const now = new Date();
   const todayKey = fmt(now);
 
@@ -820,7 +822,7 @@ function stats_(who) {
 function activity_() {
   const ss = getSpreadsheet_();
   const tz = ss.getSpreadsheetTimeZone() || Session.getScriptTimeZone();
-  const fmt = function (d) { return Utilities.formatDate(d, tz, 'yyyy-MM-dd'); };
+  const fmt = dayFmt_(tz);
   const now = new Date();
   const weekStart = fmt(new Date(now.getTime() - 6 * 86400000));
   const reading = [MODE_LABEL.shadow, MODE_LABEL['passage-sentence'], MODE_LABEL['passage-para']];
@@ -832,6 +834,7 @@ function activity_() {
     if (isNaN(d.getTime())) return;
     const a = act[sid] || (act[sid] = { last7: 0, last: 0, read: [0, 0] });
     if (d.getTime() > a.last) a.last = d.getTime();
+    if (d.getTime() < now.getTime() - 8 * 86400000) return; // 明らかに古い行は日付の変換を省く
     if (fmt(d) < weekStart) return;
     a.last7++;
     if (reading.indexOf(r[1]) >= 0 && Number(r[6]) > 0 && r[5] !== '') { a.read[0] += Number(r[5]) / Number(r[6]); a.read[1]++; }
@@ -1001,6 +1004,7 @@ function myAssignments_(who) {
 function teacherOverview_(who, props) {
   const prog = readProgress_();
   const teachers = getTeachers_(props);
+  const lib = sentencesData_(false, false);
   return {
     me: meOf_(who),
     teachers: who.admin ? teachers.map(publicTeacher_) : undefined,
@@ -1011,10 +1015,10 @@ function teacherOverview_(who, props) {
     }),
     classes: rosterClasses_(),
     activity: activity_(),
-    sets: sentencesData_(false, false).sets.map(function (s) {
+    sets: lib.sets.map(function (s) {
       return { name: s.name, shadow: s.shadow.length, ja2en: s.ja2en.length, qa: s.qa.length, passages: s.passages.map(function (x) { return x.title; }) };
     }),
-    libraryMeta: sentencesData_(false, false).meta,
+    libraryMeta: lib.meta,
     usage: getUsageSummary_(props),
     sheetUrl: getSpreadsheet_().getUrl(),
   };
@@ -1802,7 +1806,7 @@ function wLog_(entries, who) {
 function wStats_(who) {
   const ss = getSpreadsheet_();
   const tz = ss.getSpreadsheetTimeZone() || Session.getScriptTimeZone();
-  const fmt = function (d) { return Utilities.formatDate(d, tz, 'yyyy-MM-dd'); };
+  const fmt = dayFmt_(tz);
   const now = new Date();
   const todayKey = fmt(now);
   const weekStart = fmt(new Date(now.getTime() - 6 * 86400000));
@@ -1913,13 +1917,24 @@ function testCache() {
 
 /* ============ シート ============ */
 
+/** 日付を yyyy-MM-dd にする関数を返す。formatDate は遅いので、同じ15分間の結果は使い回す(時差は15分単位) */
+function dayFmt_(tz) {
+  const memo = {};
+  return function (d) {
+    const k = Math.floor(d.getTime() / 900000);
+    return memo[k] || (memo[k] = Utilities.formatDate(d, tz, 'yyyy-MM-dd'));
+  };
+}
+
 function getSpreadsheet_() {
+  if (ssCache_) return ssCache_;
   const props = PropertiesService.getScriptProperties();
   const id = props.getProperty('SPREADSHEET_ID');
-  if (id) return SpreadsheetApp.openById(id);
+  if (id) return (ssCache_ = SpreadsheetApp.openById(id));
   let ss = SpreadsheetApp.getActiveSpreadsheet();
   if (!ss) ss = SpreadsheetApp.create('SpeakLoop 練習ログ');
   props.setProperty('SPREADSHEET_ID', ss.getId());
+  ssCache_ = ss;
   return ss;
 }
 

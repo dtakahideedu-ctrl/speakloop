@@ -6,7 +6,7 @@
 
 - `index.html` — SpeakLoop 本体 (Ver 1.2)
 - `write.html` — WriteLoop 本体 (Ver 1.2)
-- `Code.gs` — Google Apps Script バックエンド (Ver 1.2.0 / プロンプトキャッシュ・利用量記録対応)
+- `Code.gs` — Google Apps Script バックエンド (Ver 1.2.1 / プロンプトキャッシュ・利用量記録対応)
 - `CHANGELOG.md` — 更新履歴
 
 ## 先祖返り(機能消失)を防ぐ運用ルール
