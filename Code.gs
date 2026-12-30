@@ -38,7 +38,7 @@
  * 初回と、このファイルを貼り替えたときは、エディタで関数「setup」を選んで ▶ 実行 してください。
  */
 
-const GAS_VERSION = '1.2.1';
+const GAS_VERSION = '1.2.3';
 
 const SHEET = {
   log: '練習ログ', lib: '練習文', students: '生徒', assign: '配信', prog: '課題の進捗',
@@ -156,14 +156,14 @@ function doPost(e) {
     switch (act) {
       case 'wSubmit':
         needUser_(who);
-        return json_(Object.assign({ ok: true }, wSubmit_(req, props, who)));
+        return json_(Object.assign({ ok: true }, once_(req, who, act, function () { return wSubmit_(req, props, who); })));
       case 'wGet':
         needUser_(who);
         return json_({ ok: true, items: wGet_(req, who) });
       case 'wLog': {
         needUser_(who);
         const entries = Array.isArray(req.entries) ? req.entries : [];
-        return json_({ ok: true, written: wLog_(entries, who) });
+        return json_({ ok: true, written: wLog_(entries, who, !!req.resend) });
       }
       case 'wStats':
         needUser_(who);
@@ -176,7 +176,7 @@ function doPost(e) {
       case 'log': {
         needUser_(who);
         const entries = Array.isArray(req.entries) ? req.entries : (req.entry ? [req.entry] : []);
-        return json_({ ok: true, written: log_(entries, who) });
+        return json_({ ok: true, written: log_(entries, who, !!req.resend) });
       }
       case 'stats':
         needUser_(who);
@@ -188,22 +188,9 @@ function doPost(e) {
     // 先生だけの操作(needAdmin_ があるものは管理者だけ)
     if (/^t[A-Z]/.test(act)) {
       if (who.role !== 'teacher') fail_('teacher_only');
-      switch (act) {
-        case 'tOverview': return json_(Object.assign({ ok: true }, teacherOverview_(who, props)));
-        case 'tAssign': return json_(Object.assign({ ok: true }, teacherAssign_(req, who)));
-        case 'tAssignUpdate': return json_(Object.assign({ ok: true }, teacherAssignUpdate_(req, who)));
-        case 'tAddLibrary': return json_(Object.assign({ ok: true }, teacherAddLibrary_(req)));
-        case 'tAddStudents': needAdmin_(who); return json_(Object.assign({ ok: true }, teacherAddStudents_(req)));
-        case 'tRemoveStudent': needAdmin_(who); return json_(Object.assign({ ok: true }, teacherRemoveStudent_(req)));
-        case 'tWOverview': return json_(Object.assign({ ok: true }, teacherWOverview_(who, props)));
-        case 'tWAssign': return json_(Object.assign({ ok: true }, teacherWAssign_(req, who)));
-        case 'tWAssignUpdate': return json_(Object.assign({ ok: true }, teacherWAssignUpdate_(req, who)));
-        case 'tRubricSave': return json_(Object.assign({ ok: true }, teacherRubricSave_(req)));
-        case 'tRubricDelete': needAdmin_(who); return json_(Object.assign({ ok: true }, teacherRubricDelete_(req)));
-        case 'tTeacherAdd': needAdmin_(who); return json_(Object.assign({ ok: true }, teacherAdd_(req, props)));
-        case 'tTeacherReset': needAdmin_(who); return json_(Object.assign({ ok: true }, teacherReset_(req, props)));
-        case 'tTeacherRemove': needAdmin_(who); return json_(Object.assign({ ok: true }, teacherRemove_(req, props)));
-      }
+      const run = function () { return teacherAct_(act, req, who, props); };
+      const out = act === 'tOverview' || act === 'tWOverview' ? run() : once_(req, who, act, run);
+      if (out) return json_(Object.assign({ ok: true }, out));
     }
     return json_({ ok: false, code: 'bad_request' });
   } catch (err) {
@@ -211,6 +198,85 @@ function doPost(e) {
     console.error(err && err.stack ? err.stack : err);
     return json_({ ok: false, code: 'server_error' });
   }
+}
+
+/** 先生だけの操作。知らない操作なら null */
+function teacherAct_(act, req, who, props) {
+  switch (act) {
+    case 'tOverview': return teacherOverview_(who, props);
+    case 'tAssign': return teacherAssign_(req, who);
+    case 'tAssignUpdate': return teacherAssignUpdate_(req, who);
+    case 'tAddLibrary': return teacherAddLibrary_(req);
+    case 'tAddStudents': needAdmin_(who); return teacherAddStudents_(req);
+    case 'tRemoveStudent': needAdmin_(who); return teacherRemoveStudent_(req);
+    case 'tWOverview': return teacherWOverview_(who, props);
+    case 'tWAssign': return teacherWAssign_(req, who);
+    case 'tWAssignUpdate': return teacherWAssignUpdate_(req, who);
+    case 'tRubricSave': return teacherRubricSave_(req);
+    case 'tRubricDelete': needAdmin_(who); return teacherRubricDelete_(req);
+    case 'tTeacherAdd': needAdmin_(who); return teacherAdd_(req, props);
+    case 'tTeacherReset': needAdmin_(who); return teacherReset_(req, props);
+    case 'tTeacherRemove': needAdmin_(who); return teacherRemove_(req, props);
+  }
+  return null;
+}
+
+/**
+ * 同じ送信番号(rid)の書き込みは1回だけ行い、2回目からは1回目の結果を返す(通信が切れて送り直されたときの二重登録を防ぐ)。
+ * 1回目がまだ処理中なら終わるのを待つ。1回目が失敗していたら、改めて処理する。rid のない古い画面からの送信はそのまま処理する。
+ */
+function once_(req, who, act, fn) {
+  const rid = String(req.rid || '');
+  if (!/^[\w-]{8,64}$/.test(rid)) return fn();
+  const cache = CacheService.getScriptCache();
+  const key = 'once:' + act + ':' + who.role + ':' + (who.sid || who.tid || '') + ':' + rid;
+  for (let waited = 0; ; waited += 1500) {
+    const lock = LockService.getScriptLock();
+    lock.waitLock(10000);
+    let hit;
+    try {
+      hit = cache.get(key);
+      if (!hit) cache.put(key, 'run', 360); // GAS の実行は最長6分
+    } finally {
+      lock.releaseLock();
+    }
+    if (!hit) break;
+    if (hit !== 'run') return JSON.parse(hit);
+    if (waited >= 75000) fail_('in_progress');
+    Utilities.sleep(1500);
+    rosterCache_ = null;
+  }
+  let out;
+  try {
+    out = fn();
+  } catch (err) {
+    cache.remove(key);
+    throw err;
+  }
+  // 教員の初期パスワードを含む結果は短い時間だけ残す
+  try { cache.put(key, JSON.stringify(out), /^tTeacher/.test(act) ? 600 : 3600); } catch (e) { /* ignore */ }
+  return out;
+}
+
+/**
+ * rows のうち、シートの最近の行にまだないものだけを返す(ロックの中で呼ぶ)。日時が同じ(ミリ秒の誤差は許す)で keyCols の列も同じなら同じ記録とみなす。
+ * 送り直し(resend)のときは、間に他の生徒の記録が入っているので広く調べる。
+ */
+function newRowsOnly_(sh, rows, keyCols, resend) {
+  const last = sh.getLastRow();
+  const start = Math.max(2, last - (resend ? 5000 : 300) + 1);
+  if (last < start) return rows;
+  const keyOf = function (r) { return keyCols.map(function (c) { return String(r[c]); }).join('|'); };
+  const seen = {};
+  sh.getRange(start, 1, last - start + 1, Math.max.apply(null, keyCols) + 1).getValues().forEach(function (r) {
+    const t = (r[0] instanceof Date ? r[0] : new Date(r[0])).getTime();
+    const k = keyOf(r);
+    if (!isNaN(t)) (seen[k] || (seen[k] = [])).push(t);
+  });
+  return rows.filter(function (r) {
+    const t = r[0].getTime();
+    return !(seen[keyOf(r)] || []).some(function (x) { return Math.abs(x - t) <= 5; });
+  });
 }
 
 /* ============ 利用者 ============ */
@@ -663,7 +729,7 @@ function countUsage_(props, who) {
 
 /* ============ 記録 ============ */
 
-function log_(entries, who) {
+function log_(entries, who, resend) {
   const list = entries.filter(function (x) { return x && typeof x === 'object'; }).slice(0, 50);
   if (!list.length) return 0;
   const st = who.role === 'student' ? who.student : null;
@@ -692,8 +758,10 @@ function log_(entries, who) {
   lock.waitLock(10000);
   try {
     const sheet = getSheet_();
-    sheet.getRange(sheet.getLastRow() + 1, 1, rows.length, LOG_HEADERS.length).setValues(rows);
+    const add = newRowsOnly_(sheet, rows, [1, 5, 11, 15], resend); // モード・スコア・生徒ID・段落
+    if (add.length) sheet.getRange(sheet.getLastRow() + 1, 1, add.length, LOG_HEADERS.length).setValues(add);
     if (st) saveProgress_(list, st.id);
+    SpreadsheetApp.flush(); // ロックを外す前に書き込みを確定させる
   } finally {
     lock.releaseLock();
   }
@@ -1769,6 +1837,7 @@ function wSubmit_(req, props, who) {
   try {
     const sh = getWLogSheet_();
     sh.getRange(sh.getLastRow() + 1, 1, 1, WLOG_HEADERS.length).setValues([row]);
+    SpreadsheetApp.flush(); // ロックを外す前に書き込みを確定させる
   } finally {
     lock.releaseLock();
   }
@@ -1777,7 +1846,7 @@ function wSubmit_(req, props, who) {
 
 /* ============ WriteLoop: ディクテーションの記録と集計 ============ */
 
-function wLog_(entries, who) {
+function wLog_(entries, who, resend) {
   const list = entries.filter(function (x) { return x && typeof x === 'object' && String(x.target || '').trim(); }).slice(0, 50);
   if (!list.length) return 0;
   const st = who.role === 'student' ? who.student : null;
@@ -1796,7 +1865,9 @@ function wLog_(entries, who) {
   lock.waitLock(10000);
   try {
     const sh = getWLogSheet_();
-    sh.getRange(sh.getLastRow() + 1, 1, rows.length, WLOG_HEADERS.length).setValues(rows);
+    const add = newRowsOnly_(sh, rows, [2, 5, 8, 11], resend); // 生徒ID・種類・第何文・点数
+    if (add.length) sh.getRange(sh.getLastRow() + 1, 1, add.length, WLOG_HEADERS.length).setValues(add);
+    SpreadsheetApp.flush(); // ロックを外す前に書き込みを確定させる
   } finally {
     lock.releaseLock();
   }

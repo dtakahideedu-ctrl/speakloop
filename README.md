@@ -1,12 +1,12 @@
-# SpeakLoop / WriteLoop (Ver 1.2)
+# SpeakLoop / WriteLoop (Ver 1.2.3)
 
 英語スピーキング練習アプリ **SpeakLoop** (`index.html`) と、英語ライティング練習アプリ **WriteLoop** (`write.html`)、および両アプリ共通の Google Apps Script バックエンド (`Code.gs`) です。
 
 ## ファイル構成
 
-- `index.html` — SpeakLoop 本体 (Ver 1.2)
-- `write.html` — WriteLoop 本体 (Ver 1.2)
-- `Code.gs` — Google Apps Script バックエンド (Ver 1.2.1 / プロンプトキャッシュ・利用量記録対応)
+- `index.html` — SpeakLoop 本体 (Ver 1.2.3)
+- `write.html` — WriteLoop 本体 (Ver 1.2.3)
+- `Code.gs` — Google Apps Script バックエンド (Ver 1.2.3 / プロンプトキャッシュ・利用量記録対応)
 - `CHANGELOG.md` — 更新履歴
 
 ## 先祖返り(機能消失)を防ぐ運用ルール

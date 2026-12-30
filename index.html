@@ -1,6 +1,6 @@
 <!doctype html>
 <!--
-  SpeakLoop Ver1.2 (2026-12-28)
+  SpeakLoop Ver1.2.3 (2026-12-28)
   12/16 公開版(d73438b)をもとに、次を入れた版:
   - iPhone のマイクがすぐ切れる問題の対策と「音声認識の記録」(設定画面)
   - 教員パスワードだけで GAS につながるログイン(HOME_GAS に GAS の URL を書くと有効。Code.gs の対応が必要)
@@ -838,7 +838,7 @@ a.mini { text-decoration: none; }
     <div class="brand">
       <span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
       <div>
-        <div class="wordmark">SpeakLoop<span class="ver">Ver1.2</span></div>
+        <div class="wordmark">SpeakLoop<span class="ver">Ver1.2.3</span></div>
         <small>聞いて、話して、直す。英語スピーキング練習</small>
       </div>
     </div>
@@ -2328,7 +2328,8 @@ function parseLooseJSON(text) {
   return undefined;
 }
 
-const APP_VER = '1.2.1', MIN_GAS_VER = '1.2.0';
+const APP_VER = '1.2.3', MIN_GAS_VER = '1.2.3';
+$('.wordmark .ver').textContent = 'Ver' + APP_VER; // 表示は常に実際の版番号に合わせる
 let gasVersion = '';
 const verOlder = (v, min) => {
   if (!v) return true;
@@ -2343,25 +2344,86 @@ const waitMs = (ms, signal) => new Promise((res, rej) => {
 });
 
 const idParams = () => (who && who.role === 'teacher' ? { session: who.session } : who && who.role === 'student' ? { sid: who.sid } : {});
+/* ---- 二重登録を防ぐ: 書き込みには送信番号(rid)を付け、GAS は同じ番号を1回しか処理しない ---- */
+// Creating actions keep their number after an unclear failure, so pressing the button again with the same content is safe too.
+const KEEP_RID = ['wSubmit', 'tAssign', 'tWAssign', 'tAddLibrary', 'tAddStudents', 'tTeacherAdd'];
+const UNSURE_CODES = ['network', 'timeout', 'bad_response', 'server_error', 'upstream_error', 'in_progress'];
+const newRid = () => Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 12) + Math.random().toString(36).slice(2, 8);
+function ridKey(action, payload) {
+  const s = whoKey() + JSON.stringify(payload || {});
+  let a = 5381, b = 52711;
+  for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); a = (a * 33) ^ c; b = (b * 31) ^ c; }
+  return action + ':' + s.length + ':' + (a >>> 0).toString(36) + (b >>> 0).toString(36);
+}
+const ridStore = {
+  all() {
+    const m = store.get('rids', {}), out = {};
+    // GAS remembers a number for an hour
+    Object.keys(m && typeof m === 'object' ? m : {}).forEach((k) => { if (m[k] && Date.now() - m[k].t < 3500000) out[k] = m[k]; });
+    return out;
+  },
+  take(k) { const m = this.all(); if (!m[k]) { m[k] = { rid: newRid(), t: Date.now() }; store.set('rids', m); } return m[k].rid; },
+  drop(test) { const m = this.all(); Object.keys(m).forEach((k) => { if (test(k)) delete m[k]; }); store.set('rids', m); },
+};
 async function gasCall(action, payload, signal) {
   if (!conn.url || !conn.token) throw { code: 'no_ai' };
-  const body = JSON.stringify(Object.assign({ action, token: conn.token, clientVersion: APP_VER }, idParams(), payload || {}));
-  for (let attempt = 0; attempt < 2; attempt++) {
-    let res, data;
+  if (action === 'log' || action === 'wLog') {
+    // The queue is sent again until GAS answers; tell GAS when an earlier send may already have been written.
+    const flag = ukey('unsure:' + action), resend = store.get(flag, false) === true;
+    store.set(flag, true);
+    const r = await gasSend(action, Object.assign({ resend }, payload), signal);
+    store.del(flag);
+    return r;
+  }
+  if (KEEP_RID.includes(action)) {
+    const k = ridKey(action, payload);
     try {
-      res = await fetch(conn.url, { method: 'POST', body, redirect: 'follow', signal });
+      const r = await gasSend(action, Object.assign({ rid: ridStore.take(k) }, payload), signal);
+      ridStore.drop((x) => x === k);
+      return r;
+    } catch (e) {
+      if (!UNSURE_CODES.includes(e && e.code)) ridStore.drop((x) => x === k);
+      throw e;
+    }
+  }
+  if (/^t[A-Z]/.test(action) && !/Overview$/.test(action)) return gasSend(action, Object.assign({ rid: newRid() }, payload), signal);
+  const r = await gasSend(action, payload, signal);
+  // The teacher now sees what was really saved, so the next press is a new request.
+  if (/Overview$/.test(action)) ridStore.drop((x) => x[0] === 't');
+  return r;
+}
+async function gasSend(action, payload, signal) {
+  let body = JSON.stringify(Object.assign({ action, token: conn.token, clientVersion: APP_VER }, idParams(), payload || {}));
+  for (let attempt = 0; attempt < 2; attempt++) {
+    let res, data, timer = 0;
+    const tCtl = new AbortController();
+    const onAbort = () => tCtl.abort();
+    if (signal) { if (signal.aborted) throw { code: 'cancelled' }; signal.addEventListener('abort', onAbort, { once: true }); }
+    // Only the light calls get a short limit: a slow but working GAS must not be cut off (a cut-off write may still have been saved).
+    const timeoutMs = (action === 'ping' || action === 'roster') ? 30000 : 95000;
+    timer = setTimeout(() => tCtl.abort(), timeoutMs);
+    try {
+      res = await fetch(conn.url, { method: 'POST', body, redirect: 'follow', signal: tCtl.signal });
       try { data = await res.json(); } catch (e) {
-        if (e && e.name === 'AbortError') throw { code: 'cancelled' };
+        if (e && e.name === 'AbortError') throw e;
         throw { code: 'bad_response' };
       }
+      clearTimeout(timer);
       if (data && data.version) gasVersion = String(data.version);
+      if (signal) signal.removeEventListener('abort', onAbort);
       if (!data || data.ok !== true) throw { code: (data && data.code) || 'upstream_error' };
       return data;
     } catch (err) {
-      if (err && err.name === 'AbortError') throw { code: 'cancelled' };
+      clearTimeout(timer);
+      if (signal) signal.removeEventListener('abort', onAbort);
+      if (err && err.name === 'AbortError') {
+        if (signal && signal.aborted) throw { code: 'cancelled' };
+        throw { code: 'timeout' }; // not retried: the first request may still be running
+      }
       const code = (err && err.code) || 'network';
       if (attempt === 0 && RETRYABLE_CODES.includes(code)) {
         await waitMs(1400 + Math.floor(Math.random() * 1000), signal);
+        body = body.replace('"resend":false', '"resend":true');
         continue;
       }
       throw { code };
@@ -2386,6 +2448,8 @@ function errText(e) {
       ? 'AI は未接続です。先生は「先生としてログイン」で教員パスワードを入れると使えます。生徒は、先生から配られた参加リンクを開いてください。'
       : 'AI は未接続です。設定で GAS の URL と合言葉を入れると使えます。';
     case 'home_login_unsupported': return 'GAS がまだ、パスワードだけのログインに対応していません。管理者が Code.gs を新しくするまでは、参加リンクを開いてからログインしてください。';
+    case 'timeout': return 'GAS から時間内に返事がありませんでした。少し待ってから、内容を変えずにもう一度押してください。';
+    case 'in_progress': return '前の送信をまだ処理しています。1分ほど待ってから、内容を変えずにもう一度押してください。';
     case 'network': return 'GAS に接続できませんでした。ネットワークを確認して、もう一度試してください。';
     case 'bad_response': return AI.mode === 'gas'
       ? 'アクセスが集中しています。少し待ってから、もう一度押してください。'
@@ -5646,24 +5710,23 @@ async function loadOverview(force, doneMsg) {
   if (tch.data && !force) { renderTeacher(); return; }
   if (tch.loading) return;
   tch.loading = true;
+  $('#tSegStaff').hidden = !isAdmin();
   $('#tStatus').textContent = doneMsg || '読み込んでいます…';
   $('#tRefresh').disabled = true;
-  // GAS can be slow with a long log: say so after 10 s, give up after 90 s instead of waiting forever.
-  const slow = new AbortController();
+  // GAS can be slow with a long log: say so after 10 s (gasCall gives up after 95 s).
   const slowNote = setTimeout(() => { $('#tStatus').textContent = '読み込みに時間がかかっています。もう少しお待ちください…'; }, 10000);
-  const slowStop = setTimeout(() => slow.abort(), 90000);
   try {
-    tch.data = await gasCall('tOverview', {}, slow.signal);
+    tch.data = await gasCall('tOverview', {});
     if (tch.data.sheetUrl) { AI.sheetUrl = tch.data.sheetUrl; store.set('sheetUrl', AI.sheetUrl); }
     syncTeacher(tch.data.me);
     $('#tStatus').textContent = doneMsg || '';
   } catch (e) {
     handleAIError(e);
-    $('#tStatus').textContent = slow.signal.aborted
-      ? 'GAS から90秒たっても返事がありませんでした。「更新」を押してもう一度試してください。'
+    $('#tStatus').textContent = e && e.code === 'timeout'
+      ? 'GAS から時間内に返事がありませんでした。「更新」を押してもう一度試してください。'
       : '読み込めませんでした。' + errText(e);
   } finally {
-    clearTimeout(slowNote); clearTimeout(slowStop);
+    clearTimeout(slowNote);
     tch.loading = false;
     $('#tRefresh').disabled = false;
   }
